@@ -1,0 +1,1832 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Veiligheid: de pagina mag niets laden of versturen naar een server; alleen de ingebakken code draait -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Mappenstructuur</title>
+<style>
+/* Mappenstructuur: dossiermappen aanmaken op de schijf.
+   Opmaak in de Savills-kleuren (navy, geel, crème) met een rustige afwerking, zoals de andere tools. */
+:root{
+  /* Savills-kleuren (Brand Guidelines 2024) */
+  --navy:#25273A;
+  --geel:#FFDF00;
+  --geel-hover:#F2D400;
+  --creme:#EEE8E3;
+  --balk:#FAF8F6;
+  --wit:#FFFFFF;
+  /* tekst en lijnen */
+  --tekst:#25273A;
+  --zacht:#5A5C6A;
+  --zachter:#8A8C96;
+  --lijn:rgba(37,39,58,.11);
+  --lijn-licht:rgba(37,39,58,.06);
+  --lijn-sterk:rgba(37,39,58,.24);
+  /* vlakken */
+  --vlak:#F2F3F5;
+  --hover:#FAF8F6;
+  --grijs:#E4E0DB;
+  --keuze-aan:#FFFCEB;
+  --selectie:#FFF7C2;
+  --suggestie:#FFF7B8;
+  --focus-gloed:rgba(255,223,0,.55);
+  --donker-glas:rgba(37,39,58,.4);
+  /* signaalkleuren */
+  --goed:#1D6334; --goed-bg:#E3F1E7;
+  --let:#8A3E00; --let-bg:#FCEBDC;
+  --fout:#9E1218; --fout-bg:#FBE4E4;
+  --info-bg:#FFF8D1;
+  --geel-bg:#FFF3A6;
+  --teal:#005A68; --teal-bg:#DDF0F3;
+  --stip-aan:#2E9E5B; --stip-half:#E0761A; --stip-uit:#A9AAB3;
+  /* iconen in de verkenner */
+  --map-voor:#FFC93C; --map-achter:#E2A11E;
+  --excel:#1D6F42; --word:#2B579A; --pdf:#C4161C; --overig:#6B6D7A; --blad-rand:#9A9BA4;
+  /* maten */
+  --straal:16px; --straal-m:12px; --straal-s:10px; --straal-xs:6px;
+  --schaduw:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --schaduw-zwevend:0 12px 36px rgba(37,39,58,.2);
+  --schaduw-modal:0 24px 70px rgba(37,39,58,.35);
+  --pagina-max:1376px;
+  --pagina-rand:32px;
+  --gat:20px;
+  --kaart-pad:20px;
+  --kolom-links:410px;
+  --balk-h:56px;
+  --veld-h:42px;
+  --boom-b:minmax(210px,32%);
+  --rij-h:36px;
+  --verkenner-min:340px;
+  --verkenner-tablet:520px;
+  --letter:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--creme)}
+body{font:14px/1.47 var(--letter);color:var(--tekst);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+/* iconen: altijd als blok, zodat ze precies in het midden staan (geen ruimte onder de regel) */
+[data-icoon]{display:inline-flex;align-items:center;justify-content:center;flex:none}
+[data-icoon]>svg,.knop>svg,.chip>svg{display:block;flex:none}
+b{font-weight:650}
+.zacht{color:var(--zacht)}
+.label{font-size:12.5px;font-weight:600;color:var(--zacht)}
+.kop{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--zacht)}
+.hint{font-size:12.5px;color:var(--zacht)}
+
+/* ---------- kopbalk ---------- */
+.kopbalk{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:var(--balk-h);padding:8px var(--pagina-rand);background:var(--balk);border-bottom:1px solid var(--lijn)}
+.merk{display:flex;align-items:center;gap:10px;min-width:0;font-weight:650;font-size:15px}
+.logo{width:28px;height:28px;border-radius:5px;overflow:hidden;flex:none;display:block}
+.logo svg{display:block;width:100%;height:100%}
+.merk-sub{font-weight:400;color:var(--zacht);font-size:13px;padding-left:10px;border-left:1px solid var(--lijn);white-space:nowrap}
+.verbinding{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:980px;background:var(--lijn-licht);font-size:12.5px;font-weight:500;color:var(--zacht);white-space:nowrap;min-width:0;max-width:55%}
+.verbinding span{overflow:hidden;text-overflow:ellipsis}
+.verbinding i{width:8px;height:8px;border-radius:50%;background:var(--stip-uit);flex:none}
+.verbinding.aan i{background:var(--stip-aan)}
+.verbinding.half i{background:var(--stip-half)}
+
+/* ---------- pagina ---------- */
+.pagina{max-width:var(--pagina-max);margin:0 auto;padding:16px var(--pagina-rand)}
+.kolommen{display:grid;grid-template-columns:var(--kolom-links) minmax(0,1fr);gap:var(--gat);align-items:start}
+.links{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rechts{position:sticky;top:calc(var(--balk-h) + 16px);height:calc(100vh - var(--balk-h) - 32px);height:calc(100dvh - var(--balk-h) - 32px);display:flex;flex-direction:column;gap:12px;min-width:0;overflow:auto}
+.paginakop{padding:8px 4px 4px}
+.paginakop h1{font-size:24px;font-weight:700;letter-spacing:-.015em}
+.paginakop p{margin-top:4px;color:var(--zacht);font-size:13.5px}
+
+/* ---------- kaarten en stappen ---------- */
+.kaart{background:var(--wit);border-radius:var(--straal);box-shadow:var(--schaduw)}
+.stap{padding:var(--kaart-pad);transition:opacity .15s}
+.stap.wacht{opacity:.55}
+.stap-kop{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.stap-kop h2{font-size:16px;font-weight:650;letter-spacing:-.01em}
+.stap-kop p{font-size:13px;color:var(--zacht);margin-top:2px}
+.nr{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--grijs);color:var(--zacht);flex:none;margin-top:-3px}
+.nr .vinkje{display:none}
+.stap.actief .nr{background:var(--geel);color:var(--navy)}
+.stap.klaar .nr{background:var(--navy);color:var(--wit)}
+.stap.klaar .nr .cijfer{display:none}
+.stap.klaar .nr .vinkje{display:inline-flex}
+.nr-icoon{background:var(--vlak);color:var(--navy);border-radius:9px}
+
+/* keuze los object / portefeuille */
+.keuzes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--lijn);background:var(--wit);text-align:left;min-height:104px}
+.keuze:hover:not(:disabled){border-color:var(--lijn-sterk)}
+.keuze .keuze-icoon{color:var(--navy);margin-bottom:6px;display:inline-flex}
+.keuze b{font-size:15.5px}
+.keuze span.uitleg{font-size:12.5px;color:var(--zacht)}
+.keuze[aria-pressed="true"]{border-color:var(--navy);background:var(--keuze-aan);box-shadow:inset 0 0 0 1px var(--navy)}
+.keuze .vink{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--navy);color:var(--wit)}
+.keuze[aria-pressed="true"] .vink{display:inline-flex}
+
+/* velden */
+.veld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rij2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inp{width:100%;min-height:var(--veld-h);padding:0 12px;border-radius:var(--straal-s);border:1px solid transparent;background:var(--vlak);font-size:14px;color:var(--tekst);outline:none}
+.inp:focus{background:var(--wit);border-color:var(--lijn-sterk);box-shadow:0 0 0 3px var(--focus-gloed)}
+.inp::placeholder{color:var(--zachter)}
+.inp:disabled{opacity:.6}
+.inp.fout{border-color:var(--fout);background:var(--fout-bg)}
+textarea.inp{padding:10px 12px;min-height:88px;resize:vertical;line-height:1.55;font-family:var(--mono);font-size:13.5px}
+.inp-nummer{font-family:var(--mono);font-size:15px;letter-spacing:.06em}
+.melding{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:var(--zacht);min-height:20px}
+.melding:empty{display:none}
+.melding.fout{color:var(--fout)}
+.fouttekst{color:var(--fout)}
+
+/* suggesties bij opdrachtgever en portefeuille */
+.zoekveld{position:relative}
+.suggesties{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;margin:0;padding:6px;list-style:none;background:var(--wit);border-radius:var(--straal-m);box-shadow:var(--schaduw-zwevend);max-height:330px;overflow:auto}
+.suggesties li{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.suggesties li svg{flex:none}
+.suggesties li.actief,.suggesties li:hover{background:var(--suggestie)}
+.suggesties li.meer{color:var(--zacht);font-size:12.5px;cursor:default}
+.suggesties li.meer:hover{background:transparent}
+.suggesties mark{background:transparent;color:inherit;font-weight:700}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:var(--straal-xs);font-size:12px;font-weight:600;white-space:nowrap;line-height:1}
+.c-grijs{background:var(--vlak);color:#3E4050}
+.c-goed{background:var(--goed-bg);color:var(--goed)}
+.c-geel{background:var(--geel-bg);color:var(--navy)}
+.c-let{background:var(--let-bg);color:var(--let)}
+.c-rood{background:var(--fout-bg);color:var(--fout)}
+.c-teal{background:var(--teal-bg);color:var(--teal)}
+
+/* gesegmenteerde keuze */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--vlak);margin-bottom:12px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--zacht);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--wit);color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05)}
+
+/* dossiernummers als chips */
+.nummers{display:flex;flex-wrap:wrap;gap:6px}
+.nummers:empty{display:none}
+.nummer{font-family:var(--mono);font-size:12.5px;line-height:1;padding:5px 8px;border-radius:var(--straal-xs);background:var(--vlak);color:var(--tekst)}
+.nummer.nieuw{background:var(--geel-bg)}
+.nummer.bestaat{background:var(--vlak);color:var(--zacht)}
+.nummer.fout{background:var(--fout-bg);color:var(--fout)}
+.nummer.dubbel{background:var(--let-bg);color:var(--let)}
+.nummer.meer{background:transparent;color:var(--zacht);font-family:var(--letter)}
+.nummer-blok{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+
+/* knoppen */
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;border:0;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;background:var(--vlak);color:var(--navy)}
+.knop-s{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.knop-l{min-height:46px;padding:0 22px;font-size:15px}
+.knop-geel{background:var(--geel);color:var(--navy)}
+.knop-geel:hover:not(:disabled){background:var(--geel-hover)}
+.knop-navy{background:var(--navy);color:var(--wit)}
+.knop-wit{background:var(--wit);color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--lijn-sterk)}
+.knop-wit:hover:not(:disabled){background:var(--hover)}
+.knop-tekst{background:transparent;color:var(--zacht)}
+.knop-tekst:hover:not(:disabled){color:var(--navy);background:var(--lijn-licht)}
+.knop-rood{background:var(--wit);color:var(--fout);box-shadow:inset 0 0 0 1.5px rgba(158,18,24,.35)}
+
+/* schijf: werkmap en sjabloonmap */
+.koppeling{display:flex;align-items:center;gap:12px;padding:12px 0}
+.koppeling+.koppeling{border-top:1px solid var(--lijn)}
+#rijWerkmap{padding-top:0}
+.schijf-kort{display:flex;align-items:center;gap:12px}
+.verbind-balk{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 10px 10px 12px;border-radius:var(--straal-m);background:var(--info-bg);font-size:13px}
+.verbind-tekst{flex:1;min-width:0}
+.stap-kop .kop-knop{margin:-4px 0 0 auto}
+.koppeling-icoon{width:36px;height:36px;border-radius:10px;background:var(--vlak);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--navy)}
+.koppeling-tekst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.koppeling-tekst .kop{display:flex;align-items:center;gap:8px}
+.koppeling-tekst b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.koppeling-tekst .zacht{font-size:12.5px;overflow-wrap:anywhere}
+.koppeling-knoppen{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+details.paden{margin-top:4px;border-top:1px solid var(--lijn);padding-top:12px}
+details.paden summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--zacht);list-style:none;display:flex;align-items:flex-start;gap:6px}
+details.paden summary>span:first-child{display:inline-flex;margin-top:2px}
+details.paden summary::-webkit-details-marker{display:none}
+details.paden summary svg{transition:transform .15s;flex:none}
+details.paden[open] summary svg{transform:rotate(90deg)}
+details.paden summary .zacht{font-weight:400}
+.paden-velden{display:grid;gap:12px;margin-top:12px}
+
+/* ---------- meldingen boven de verkenner ---------- */
+.meldingen{display:flex;flex-direction:column;gap:8px;flex:none}
+.meldingen:empty{display:none}
+.blok{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--straal-m);font-size:13px;line-height:1.45;background:var(--wit);box-shadow:var(--schaduw)}
+.blok>svg{flex:none;margin-top:1px}
+.blok.info{background:var(--info-bg)}
+.blok.let{background:var(--let-bg);color:var(--let)}
+.blok.fout{background:var(--fout-bg);color:var(--fout)}
+.blok.goed{background:var(--goed-bg);color:var(--goed)}
+
+/* ---------- verkenner ---------- */
+.verkenner{flex:1 1 auto;min-height:var(--verkenner-min);display:flex;flex-direction:column;overflow:hidden}
+.vk-titel{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--lijn);background:var(--balk)}
+.vk-titel-naam{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:13.5px}
+.vk-samenvatting{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vk-balk{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--lijn)}
+.vk-knop{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.vk-knop:hover:not(:disabled){background:var(--vlak)}
+.vk-adres{flex:1;min-width:0;display:flex;align-items:center;gap:0;height:34px;margin-left:4px;padding:0 4px;border-radius:8px;background:var(--vlak);overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.vk-adres::-webkit-scrollbar{display:none}
+.kruimel{display:inline-flex;align-items:center;gap:6px;flex:none;border:0;background:transparent;padding:4px 6px;border-radius:6px;font-size:13px;color:var(--tekst);max-width:260px}
+.kruimel span{overflow:hidden;text-overflow:ellipsis}
+.kruimel:hover{background:var(--wit)}
+.kruimel[aria-current]{font-weight:600}
+.kruimel.is-invullen span{font-style:italic;color:var(--zacht)}
+.kruimel-sep{color:var(--zachter);flex:none;padding:0 1px}
+.vk-lijf{flex:1;min-height:0;display:grid;grid-template-columns:var(--boom-b) minmax(0,1fr)}
+.vk-boom{overflow:auto;border-right:1px solid var(--lijn);padding:8px 6px;background:var(--balk)}
+.boom-rij{display:flex;align-items:center;gap:1px;padding-left:calc(var(--diepte) * 14px)}
+.boom-pijl{width:20px;height:26px;border:0;padding:0;background:transparent;color:var(--zachter);display:inline-flex;align-items:center;justify-content:center;border-radius:4px;flex:none}
+.boom-pijl svg{transition:transform .15s}
+.boom-rij[aria-expanded="true"] .boom-pijl svg{transform:rotate(90deg)}
+.boom-pijl:disabled{visibility:hidden}
+.boom-naam{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;font-size:13px;text-align:left;white-space:nowrap}
+.boom-naam span{overflow:hidden;text-overflow:ellipsis}
+.boom-naam svg{flex:none}
+.boom-naam:hover{background:var(--wit)}
+.boom-rij.huidig .boom-naam{background:var(--selectie);font-weight:600}
+.boom-naam.is-bestaat span{color:var(--zacht)}
+.boom-naam.is-invullen span{font-style:italic;color:var(--zacht)}
+.stip{width:7px;height:7px;border-radius:50%;background:var(--geel);box-shadow:0 0 0 1px rgba(37,39,58,.35);flex:none;margin-left:auto}
+.vk-inhoud{display:flex;flex-direction:column;min-width:0;min-height:0}
+.vk-kolommen,.vk-rij{display:grid;grid-template-columns:minmax(0,1fr) 96px 118px;gap:12px;align-items:center}
+.vk-kolommen{padding:8px 14px;font-size:12px;font-weight:600;color:var(--zacht);border-bottom:1px solid var(--lijn)}
+.vk-rijen{flex:1;min-height:0;overflow:auto}
+.vk-rij{width:100%;min-height:var(--rij-h);padding:0 14px;border:0;border-bottom:1px solid var(--lijn-licht);background:transparent;text-align:left;font-size:13.5px;color:var(--tekst)}
+button.vk-rij:hover{background:var(--hover)}
+button.vk-rij:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+.vk-naam{display:flex;align-items:center;gap:9px;min-width:0}
+.vk-naam svg{flex:none}
+.vk-naam-tekst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vk-rij.is-bestaat .vk-naam-tekst{color:var(--zacht)}
+.vk-rij.is-invullen .vk-naam-tekst{font-style:italic;color:var(--zacht)}
+.vk-st{display:flex;align-items:center}
+.vk-type{font-size:12.5px;color:var(--zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vk-anders{padding:10px 14px;font-size:12.5px;color:var(--zachter);font-style:italic}
+.vk-leegmap{padding:28px 14px;text-align:center;color:var(--zacht);font-size:13px}
+.vk-status{display:flex;gap:6px 14px;flex-wrap:wrap;padding:7px 14px;font-size:12px;color:var(--zacht);border-top:1px solid var(--lijn);background:var(--balk)}
+.vk-status:empty{display:none}
+.vk-leeg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:40px 24px;color:var(--zacht)}
+.vk-leeg h3{color:var(--tekst);font-size:16px;font-weight:650;margin-top:8px}
+.vk-leeg p{max-width:380px;font-size:13.5px}
+.ic-map .voor{fill:var(--map-voor)}
+.ic-map .achter{fill:var(--map-achter)}
+.ic-bestand .blad{fill:var(--wit);stroke:var(--blad-rand);stroke-width:1}
+.ic-bestand .vouw{fill:none;stroke:var(--blad-rand);stroke-width:1}
+.ic-bestand .etiket{fill:var(--overig)}
+.ic-bestand.excel .etiket{fill:var(--excel)}
+.ic-bestand.word .etiket{fill:var(--word)}
+.ic-bestand.pdf .etiket{fill:var(--pdf)}
+.ic-bestand text{font:700 6.4px var(--letter);fill:var(--wit)}
+
+/* ---------- actiebalk en resultaat ---------- */
+.actiebalk{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:14px 16px 14px 20px}
+.actie-tekst{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
+.actie-tekst b{font-size:15px}
+.actie-tekst span{font-size:12.5px;color:var(--zacht)}
+.actie-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.voortgang{flex-basis:100%;height:6px;border-radius:3px;background:var(--vlak);overflow:hidden}
+.voortgang i{display:block;height:100%;width:0;background:var(--navy);border-radius:3px;transition:width .15s}
+.resultaat{flex:none;padding:16px 18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:calc(var(--balk-h) + 12px)}
+.res-kop{display:flex;gap:12px;align-items:flex-start}
+.res-icoon{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.res-icoon.goed{background:var(--goed-bg);color:var(--goed)}
+.res-icoon.let{background:var(--let-bg);color:var(--let)}
+.res-icoon.fout{background:var(--fout-bg);color:var(--fout)}
+.res-tekst{min-width:0;padding-top:5px}
+.res-tekst b{display:block;font-size:15px}
+.res-tekst span{display:block;font-size:12.5px;color:var(--zacht);overflow-wrap:anywhere}
+.res-fouten{margin:0;padding:10px 14px 10px 30px;border-radius:var(--straal-s);background:var(--fout-bg);color:var(--fout);font-size:12.5px;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.res-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- PowerShell-venster ---------- */
+dialog.modal{border:0;padding:0;border-radius:20px;box-shadow:var(--schaduw-modal);width:min(780px,calc(100vw - 32px));max-height:calc(100vh - 32px);color:var(--tekst);background:var(--wit)}
+dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal-lijf{padding:22px 24px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+.modal-kop{display:flex;gap:12px;align-items:flex-start}
+.modal-kop h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.modal-kop p{font-size:13px;margin-top:2px}
+.modal-kop .sluit{margin-left:auto;font-size:18px;width:34px;padding:0}
+.modal-icoon{width:36px;height:36px;border-radius:10px;background:var(--navy);color:var(--geel);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.stappenlijst{padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
+.code{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--navy);color:var(--creme);border-radius:var(--straal-m);padding:16px 18px;white-space:pre;overflow:auto;margin:0;max-height:330px;tab-size:2}
+.modal-knoppen{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ---------- smaller scherm ---------- */
+@media (max-width:1099px){
+  .pagina{padding-bottom:48px}
+  .kolommen{grid-template-columns:minmax(0,1fr)}
+  .rechts{position:static;height:auto;overflow:visible}
+  .verkenner{flex:none;height:var(--verkenner-tablet)}
+}
+@media (max-width:860px){
+  .vk-kolommen,.vk-rij{grid-template-columns:minmax(0,1fr) auto}
+  .vk-type{display:none}
+}
+@media (max-width:699px){
+  :root{--pagina-rand:16px;--kaart-pad:16px;--gat:14px}
+  .merk-sub{display:none}
+  .paginakop h1{font-size:21px}
+  .verkenner{height:auto;min-height:0}
+  .vk-lijf{display:block}
+  .vk-boom{display:none}
+  .vk-rijen{overflow:visible}
+  .vk-rij{min-height:44px}
+  .vk-titel{flex-wrap:wrap}
+  .actiebalk{padding:14px 16px}
+  .actie-knoppen{width:100%}
+  .actie-knoppen .knop{flex:1 1 auto}
+  .koppeling{flex-wrap:wrap}
+  .koppeling-knoppen{width:100%;justify-content:flex-start;padding-left:48px}
+  .modal-lijf{padding:18px 16px}
+  .modal-knoppen .knop{flex:1 1 auto}
+  .rij2.mobiel-onder{grid-template-columns:1fr}
+}
+@media (max-width:400px){
+  .keuze{padding:12px}
+  .seg button{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="kopbalk">
+  <div class="merk"><span class="logo" id="logo"></span><span>Mappenstructuur</span><span class="merk-sub">Dossiermappen aanmaken</span></div>
+  <span class="verbinding" id="verbinding" role="status"><i></i><span>Geen werkmap</span></span>
+</header>
+
+<main class="pagina">
+  <div class="kolommen">
+    <div class="links">
+      <div class="paginakop">
+        <h1>Nieuwe dossiermappen</h1>
+        <p>Vul de stappen in en loop het voorbeeld na. Er gebeurt niets tot je op <b>Mappen aanmaken</b> klikt.</p>
+      </div>
+
+      <section class="kaart stap" id="kaartSchijf" aria-labelledby="kopSchijf">
+        <div class="schijf-kort" id="schijfKort" hidden>
+          <span class="koppeling-icoon" data-icoon="schijf"></span>
+          <div class="koppeling-tekst"><span class="kop">Schijf <span class="chip c-goed">Verbonden</span></span><b id="kortWerkmap"></b><span class="zacht" id="kortSjabloon"></span></div>
+          <button type="button" class="knop knop-wit knop-s" id="knopSchijfOpen">Wijzigen</button>
+        </div>
+        <div id="schijfVol">
+        <header class="stap-kop">
+          <span class="nr nr-icoon" data-icoon="schijf"></span>
+          <div><h2 id="kopSchijf">Schijf</h2><p>Waar de mappen komen, en waar het sjabloon met de standaard submappen staat.</p></div>
+          <button type="button" class="knop knop-tekst knop-s kop-knop" id="knopSchijfDicht" hidden>Klaar</button>
+        </header>
+        <div class="verbind-balk" id="verbindBalk" hidden>
+          <span data-icoon="info"></span>
+          <span class="verbind-tekst" id="verbindTekst"></span>
+          <button type="button" class="knop knop-geel knop-s" data-verbind>Verbinden</button>
+        </div>
+        <div class="koppeling" id="rijWerkmap"></div>
+        <div class="koppeling" id="rijSjabloon"></div>
+        <details class="paden" id="paden">
+          <summary><span data-icoon="pijl"></span><span>Volledige paden <span class="zacht">(voor de adresbalk en het PowerShell-script)</span></span></summary>
+          <div class="paden-velden">
+            <label class="veld"><span class="label">Werkmap</span><input class="inp" id="padWerkmap" placeholder="Bijv. T:\Taxaties" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadWerkmap"></span></label>
+            <label class="veld"><span class="label">Sjabloonmap</span><input class="inp" id="padSjabloon" placeholder="Bijv. T:\Sjablonen\Mappenstructuur" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadSjabloon"></span></label>
+            <p class="hint">De browser laat om veiligheidsredenen niet zien waar een gekozen map precies staat. Vul het pad daarom één keer zelf in; deze browser onthoudt het.</p>
+          </div>
+        </details>
+        </div>
+      </section>
+
+      <section class="kaart stap" id="stapSoort" aria-labelledby="kopSoort">
+        <header class="stap-kop">
+          <span class="nr"><span class="cijfer">1</span><span class="vinkje" data-icoon="vink"></span></span>
+          <div><h2 id="kopSoort">Soort opdracht</h2><p>Eén object, of een portefeuille met meerdere objecten.</p></div>
+        </header>
+        <div class="keuzes">
+          <button type="button" class="keuze" data-soort="object" aria-pressed="false">
+            <span class="keuze-icoon" data-icoon="object"></span><b>Los object</b><span class="uitleg">Eén dossiernummer</span><span class="vink" data-icoon="vink"></span>
+          </button>
+          <button type="button" class="keuze" data-soort="portefeuille" aria-pressed="false">
+            <span class="keuze-icoon" data-icoon="portefeuille"></span><b>Portefeuille</b><span class="uitleg">Meerdere dossiernummers</span><span class="vink" data-icoon="vink"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="kaart stap wacht" id="stapKlant" aria-labelledby="kopKlant">
+        <header class="stap-kop">
+          <span class="nr"><span class="cijfer">2</span><span class="vinkje" data-icoon="vink"></span></span>
+          <div><h2 id="kopKlant">Opdrachtgever</h2><p>Kies een bestaande map of typ een nieuwe naam.</p></div>
+        </header>
+        <div class="veld">
+          <label class="label" for="invKlant">Naam opdrachtgever</label>
+          <div class="zoekveld">
+            <input class="inp" id="invKlant" autocomplete="off" spellcheck="false" placeholder="Bijv. Pensioenfonds Noord" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lijstKlant" disabled>
+            <ul class="suggesties" id="lijstKlant" role="listbox" aria-label="Bestaande opdrachtgevers" hidden></ul>
+          </div>
+          <p class="melding" id="meldKlant" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="kaart stap wacht" id="stapPortefeuille" aria-labelledby="kopPortefeuille" hidden>
+        <header class="stap-kop">
+          <span class="nr"><span class="cijfer">3</span><span class="vinkje" data-icoon="vink"></span></span>
+          <div><h2 id="kopPortefeuille">Portefeuille</h2><p>De naam van de portefeuille. Een bestaande kan ook.</p></div>
+        </header>
+        <div class="veld">
+          <label class="label" for="invPortefeuille">Naam portefeuille</label>
+          <div class="zoekveld">
+            <input class="inp" id="invPortefeuille" autocomplete="off" spellcheck="false" placeholder="Bijv. Winkels 2026" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lijstPortefeuille" disabled>
+            <ul class="suggesties" id="lijstPortefeuille" role="listbox" aria-label="Bestaande portefeuilles" hidden></ul>
+          </div>
+          <p class="melding" id="meldPortefeuille" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="kaart stap wacht" id="stapNummers" aria-labelledby="kopNummers">
+        <header class="stap-kop">
+          <span class="nr"><span class="cijfer" id="nrNummers">3</span><span class="vinkje" data-icoon="vink"></span></span>
+          <div><h2 id="kopNummers">Dossiernummer</h2><p id="uitlegNummers">Altijd 5 cijfers, bijvoorbeeld 01234.</p></div>
+        </header>
+        <div class="veld" id="nummerEnkel">
+          <label class="label" for="invNummer">Dossiernummer</label>
+          <input class="inp inp-nummer" id="invNummer" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12345" disabled>
+          <p class="melding" id="meldNummer" aria-live="polite"></p>
+        </div>
+        <div id="nummerMeer" hidden>
+          <div class="seg" id="segWijze" role="group" aria-label="Manier van invullen">
+            <button type="button" data-wijze="lijst" aria-pressed="true">Zelf invullen</button>
+            <button type="button" data-wijze="reeks" aria-pressed="false">Oplopend</button>
+          </div>
+          <div class="veld" id="wijzeLijst">
+            <label class="label" for="invLijst">Dossiernummers</label>
+            <textarea class="inp" id="invLijst" rows="3" spellcheck="false" placeholder="00834, 12312, 12456" disabled></textarea>
+            <p class="hint">Scheid de nummers met komma's, spaties of enters. Je kunt ook de dossierlijst uit de export plakken: de nummers worden er vanzelf uitgehaald.</p>
+          </div>
+          <div class="rij2" id="wijzeReeks" hidden>
+            <div class="veld"><label class="label" for="invStart">Eerste nummer</label><input class="inp inp-nummer" id="invStart" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12123" disabled></div>
+            <div class="veld"><label class="label" for="invAantal">Aantal dossiers</label><input class="inp" id="invAantal" type="number" min="1" max="500" step="1" inputmode="numeric" placeholder="24" disabled></div>
+          </div>
+          <div class="nummer-blok">
+            <div class="nummers" id="chipsNummers" aria-label="Dossiernummers die gemaakt worden"></div>
+            <p class="melding" id="meldNummers" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="rechts">
+      <section class="kaart resultaat" id="resultaat" aria-live="polite" hidden></section>
+      <div class="meldingen" id="meldingen"></div>
+      <section class="kaart verkenner" id="verkenner" aria-label="Voorbeeld in de verkenner">
+        <div class="vk-titel"><span class="vk-titel-naam"><span data-icoon="map"></span>Voorbeeld</span><span class="vk-samenvatting" id="vkSamenvatting"></span></div>
+        <div class="vk-balk">
+          <button type="button" class="vk-knop" id="vkTerug" aria-label="Terug" title="Terug" data-icoon="terug" disabled></button>
+          <button type="button" class="vk-knop" id="vkOmhoog" aria-label="Map omhoog" title="Map omhoog" data-icoon="omhoog" disabled></button>
+          <button type="button" class="vk-knop" id="vkVervers" aria-label="Vernieuwen" title="Opnieuw lezen van de schijf" data-icoon="ververs"></button>
+          <nav class="vk-adres" id="vkAdres" aria-label="Adresbalk"></nav>
+        </div>
+        <div class="vk-leeg" id="vkLeeg">
+          <span data-icoon="mapGroot"></span>
+          <h3>Hier verschijnt het voorbeeld</h3>
+          <p>Kies eerst de soort opdracht. Je ziet dan meteen welke mappen er komen, en je kunt erdoorheen klikken zoals in de verkenner.</p>
+        </div>
+        <div class="vk-lijf" id="vkLijf" hidden>
+          <nav class="vk-boom" id="vkBoom" role="tree" aria-label="Mappenboom"></nav>
+          <div class="vk-inhoud">
+            <div class="vk-kolommen" aria-hidden="true"><span>Naam</span><span>Status</span><span class="vk-type">Type</span></div>
+            <div class="vk-rijen" id="vkRijen"></div>
+          </div>
+        </div>
+        <div class="vk-status" id="vkStatus"></div>
+      </section>
+      <section class="kaart actiebalk" id="actiebalk">
+        <div class="actie-tekst"><b id="actieTitel">Nog niets om te maken</b><span id="actieSub">Begin bij stap 1: kies de soort opdracht.</span></div>
+        <div class="actie-knoppen">
+          <button type="button" class="knop knop-wit" id="knopPs" disabled><span data-icoon="terminal"></span>PowerShell-script</button>
+          <button type="button" class="knop knop-geel knop-l" id="knopStart" disabled>Mappen aanmaken</button>
+        </div>
+        <div class="voortgang" id="voortgang" hidden><i></i></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog class="modal" id="dlgPs" aria-labelledby="dlgPsTitel">
+  <div class="modal-lijf">
+    <div class="modal-kop">
+      <span class="modal-icoon" data-icoon="terminal"></span>
+      <div><h2 id="dlgPsTitel">PowerShell-script</h2><p class="zacht">Doet hetzelfde als de knop Mappen aanmaken. Handig als de browser zelf geen mappen mag maken.</p></div>
+      <button type="button" class="knop knop-tekst knop-s sluit" id="knopPsSluit" aria-label="Sluiten">✕</button>
+    </div>
+    <ol class="stappenlijst">
+      <li>Klik op <b>Kopiëren</b>.</li>
+      <li>Open <b>PowerShell</b>: druk op de Windows-toets, typ <i>PowerShell</i> en druk op Enter.</li>
+      <li>Plak met <b>Ctrl+V</b> (of rechtermuisklik) en druk op <b>Enter</b>.</li>
+    </ol>
+    <div class="rij2 mobiel-onder">
+      <label class="veld"><span class="label">Pad van de werkmap</span><input class="inp" id="dlgPadWerkmap" placeholder="Bijv. T:\Taxaties" spellcheck="false" autocomplete="off"></label>
+      <label class="veld"><span class="label">Pad van de sjabloonmap</span><input class="inp" id="dlgPadSjabloon" placeholder="Bijv. T:\Sjablonen\Mappenstructuur" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <div id="psWaarschuwing"></div>
+    <pre class="code" id="psCode"></pre>
+    <div class="modal-knoppen">
+      <button type="button" class="knop knop-wit" id="knopPsDownload"><span data-icoon="download"></span>Downloaden (.ps1)</button>
+      <button type="button" class="knop knop-geel" id="knopPsKopieer" autofocus><span data-icoon="kopieer"></span>Kopiëren</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+/* ============================================================
+   Mappenstructuur
+   Maakt dossiermappen op de schijf (straks de T-schijf), met de standaard
+   submappen uit een sjabloonmap. Alles gebeurt in de browser; er gaat niets
+   naar een server. De browser maakt de mappen zelf (Edge en Chrome kunnen dat
+   met toestemming). Als dat niet mag, maakt de app een PowerShell-script.
+   ============================================================ */
+
+/* ---------- Hulpjes ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const natuurlijk = (a, b) => a.localeCompare(b, 'nl', { numeric: true, sensitivity: 'base' });
+const klein = s => String(s).toLocaleLowerCase('nl-NL');
+const zoekvorm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const getal = n => n.toLocaleString('nl-NL');
+const meervoud = (n, een, meer) => `${getal(n)} ${n === 1 ? een : meer}`;
+const KAN_SCHRIJVEN = typeof window.showDirectoryPicker === 'function';
+const MAX_NUMMERS = 500;      // dossiers per keer
+const MAX_SJABLOON = 3000;    // onderdelen in het sjabloon (vangnet als je per ongeluk een grote map kiest)
+const PAD_LIMIET = 240;       // waarschuwen bij lange paden (Windows: 248 voor mappen, 259 voor bestanden)
+
+const LOGO_D = 'M72.884,468.165c-25.574,0-42.914-13.098-42.914-37.422v-0.936h14.038v0.621c0,15.904,11.536,25.268,28.998,25.268c9.356,0,27.132-4.057,27.132-19.031c0-28.997-66.737-8.416-66.737-49.893c0-20.896,19.463-30.252,38.797-30.252c22.765,0,38.232,13.094,38.232,34.305v0.936H96.399v-0.936c0-13.723-9.67-21.833-25.267-21.833c-10.915,0-23.701,4.678-23.701,17.158c0,27.132,66.737,8.102,66.737,49.894C114.168,458.183,93.461,468.165,72.884,468.165 M210.424,465.048c-1.244-3.119-2.13-13.723-2.13-18.708v-57.388c0-22.765-13.974-32.432-38.304-32.432c-22.45,0-42.099,9.981-42.099,34.619v0.936h14.038v-0.936c0-15.911,11.851-22.14,26.511-22.14c17.461,0,25.566,6.229,25.566,20.267c0,10.91-5.296,12.161-15.281,13.408l-5.296,0.629c-24.638,2.803-49.904,5.611-49.904,33.673c0,19.337,13.102,31.188,34.937,31.188c19.02,0,31.178-8.416,36.481-19.96c0,0,0,11.229,1.558,16.843H210.424z M194.006,424.193c0,8.108-2.802,15.596-8.105,21.21c-6.547,6.544-15.91,10.289-26.51,10.289c-10.286,0-21.829-5.614-21.829-19.023c0-16.218,17.462-19.956,36.174-22.146l9.979-1.244c2.815-0.307,8.112-1.25,10.292-3.116V424.193z M300.97,359.636h-1.244h-13.767l-28.647,89.323l-28.954-89.323h-16.261l37.424,105.409h15.282L300.97,359.636z M324.835,331.893c0-5.572-4.582-9.828-9.82-9.828c-5.24,0-9.821,4.256-9.821,9.5c0,5.568,4.581,9.82,9.821,9.82c5.238,0,9.82-4.252,9.82-9.82V331.893z M322.497,465.045V359.636h-0.936h-13.724v105.409H322.497z M351.495,465.045V319.717h-0.93h-13.723v145.328H351.495z M380.2,465.045V319.717h-0.937H365.54v145.328H380.2z M431.52,468.165c20.592,0,41.291-9.982,41.291-32.121c0-41.792-67.044-22.762-67.044-49.894c0-12.48,12.779-17.158,24.002-17.158c15.596,0,25.266,8.109,25.266,21.833v0.936h14.031v-0.936c0-21.21-15.468-34.305-38.54-34.305c-19.341,0-38.797,9.356-38.797,30.252c0,41.477,67.044,20.896,67.044,49.893c0,14.975-18.083,19.031-27.432,19.031c-17.162,0-29.012-9.363-29.012-25.268v-0.621h-14.038v0.936C388.291,455.067,405.638,468.165,431.52,468.165';
+const logoSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="Savills"><rect fill="#FFDF00" width="500" height="500"/><path fill="#CE171E" d="${LOGO_D}"/></svg>`;
+
+/* ---------- Iconen ---------- */
+const svg = (inhoud, maat = 18, dikte = 1.9) => `<svg viewBox="0 0 24 24" width="${maat}" height="${maat}" fill="none" stroke="currentColor" stroke-width="${dikte}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inhoud}</svg>`;
+const icoonMap = (maat = 18) => `<svg class="ic-map" viewBox="0 0 24 24" width="${maat}" height="${maat}" aria-hidden="true"><path class="achter" d="M2 6.25C2 5.01 3.01 4 4.25 4h4.5c.6 0 1.17.24 1.59.66L11.75 6h8C20.99 6 22 7.01 22 8.25v9.5C22 18.99 20.99 20 19.75 20H4.25C3.01 20 2 18.99 2 17.75z"/><path class="voor" d="M2 9.25C2 8.01 3.01 7 4.25 7h15.5C20.99 7 22 8.01 22 9.25v8.5C22 18.99 20.99 20 19.75 20H4.25C3.01 20 2 18.99 2 17.75z"/></svg>`;
+const ICOON = {
+  vink: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14, 3),
+  pijl: svg('<path d="M9 6l6 6-6 6"/>', 14, 2.2),
+  terug: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  omhoog: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  ververs: svg('<path d="M20 11.5a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'),
+  schijf: svg('<rect x="3" y="12.5" width="18" height="7.5" rx="2"/><path d="M5 12.5 7.6 5.6A1.5 1.5 0 0 1 9 4.6h6a1.5 1.5 0 0 1 1.4 1L19 12.5"/><path d="M7 16.25h5"/><circle cx="16.75" cy="16.25" r=".9" fill="currentColor" stroke="none"/>', 18, 1.8),
+  sjabloon: svg('<rect x="8" y="8" width="12.5" height="12.5" rx="2"/><path d="M16 8V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/>', 18, 1.8),
+  object: svg('<path d="M3 21h18"/><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h7A1.5 1.5 0 0 1 16 4.5V21"/><path d="M16 10h2.5a1.5 1.5 0 0 1 1.5 1.5V21"/><path d="M9.5 7h3M9.5 11h3M9.5 15h3"/>', 26, 1.7),
+  portefeuille: svg('<path d="M2.5 21h19"/><path d="M4 21V10.5L8.5 8v13"/><path d="M8.5 21V4.5l6.5 3V21"/><path d="M15 21v-9.5l5 2V21"/><path d="M11 10h1.5M11 13.5h1.5M11 17h1.5"/>', 26, 1.7),
+  terminal: svg('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/>', 18, 1.9),
+  kopieer: svg('<rect x="8" y="8" width="12.5" height="12.5" rx="2"/><path d="M16 8V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/>', 17, 1.9),
+  download: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', 17, 1.9),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>', 18, 2),
+  let: svg('<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.2"/>', 18, 2),
+  fout: svg('<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>', 18, 2),
+  goed: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>', 18, 2),
+  vinkGroot: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18, 2.6),
+  map: icoonMap(16),
+  mapGroot: icoonMap(46),
+};
+function icoonBestand(ext) {
+  const soort = { xlsx: 'excel', xlsm: 'excel', xls: 'excel', csv: 'excel', docx: 'word', docm: 'word', doc: 'word', dotx: 'word', pdf: 'pdf' }[ext] || 'overig';
+  const tekst = { excel: 'X', word: 'W', pdf: 'PDF', overig: '' }[soort];
+  const maat = soort === 'pdf' ? ' style="font-size:4.4px"' : '';
+  return `<svg class="ic-bestand ${soort}" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="blad" d="M6.5 2.75h7.4l5.35 5.35V20a1.25 1.25 0 0 1-1.25 1.25h-11.5A1.25 1.25 0 0 1 5.25 20V4A1.25 1.25 0 0 1 6.5 2.75z"/><path class="vouw" d="M13.75 2.9v4.5c0 .55.45 1 1 1h4.4"/><rect class="etiket" x="2.25" y="10.75" width="11.5" height="7.5" rx="1.6"/><text x="8" y="16.55" text-anchor="middle"${maat}>${tekst}</text></svg>`;
+}
+const extensie = naam => { const i = naam.lastIndexOf('.'); return i > 0 ? naam.slice(i + 1).toLowerCase() : ''; };
+function typeNaam(knoop) {
+  if (knoop.status === 'conflict') return 'Bestand met deze naam';
+  if (knoop.soort === 'map') return 'Bestandsmap';
+  const ext = extensie(knoop.naam);
+  return ({ xlsx: 'Excel-werkblad', xlsm: 'Excel-werkblad', xls: 'Excel-werkblad', csv: 'CSV-bestand', docx: 'Word-document', docm: 'Word-document', doc: 'Word-document', dotx: 'Word-sjabloon', pdf: 'PDF-document', pptx: 'PowerPoint', msg: 'Outlook-bericht', txt: 'Tekstbestand' })[ext] || (ext ? ext.toUpperCase() + '-bestand' : 'Bestand');
+}
+const grootteTekst = b => `${getal(Math.max(1, Math.ceil((b || 0) / 1024)))} kB`;
+
+/* ---------- Instellingen (alleen in deze browser) ---------- */
+const INSTELLINGEN_SLEUTEL = 'mappenstructuur.instellingen';
+const instellingen = Object.assign({ padWerkmap: '', padSjabloon: '', wijze: 'lijst' }, leesOpgeslagen());
+function leesOpgeslagen() { try { return JSON.parse(localStorage.getItem(INSTELLINGEN_SLEUTEL) || '{}') || {}; } catch { return {}; } }
+function bewaarInstellingen() { try { localStorage.setItem(INSTELLINGEN_SLEUTEL, JSON.stringify(instellingen)); } catch {} }
+
+/* ---------- Gekozen mappen onthouden (IndexedDB, alleen in deze browser) ---------- */
+function openDb() {
+  return new Promise((ok, mis) => {
+    const r = indexedDB.open('mappenstructuur', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('mappen');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mis(r.error);
+  });
+}
+async function bewaarMap(sleutel, handle) {
+  try {
+    const db = await openDb();
+    await new Promise((ok, mis) => { const tx = db.transaction('mappen', 'readwrite'); tx.objectStore('mappen').put(handle, sleutel); tx.oncomplete = ok; tx.onerror = () => mis(tx.error); });
+    db.close();
+  } catch {}
+}
+async function haalMap(sleutel) {
+  try {
+    const db = await openDb();
+    const h = await new Promise((ok, mis) => { const r = db.transaction('mappen').objectStore('mappen').get(sleutel); r.onsuccess = () => ok(r.result || null); r.onerror = () => mis(r.error); });
+    db.close();
+    return h;
+  } catch { return null; }
+}
+
+/* ---------- Toestand ---------- */
+const staat = {
+  soort: null,                                        // 'object' of 'portefeuille'
+  wijze: instellingen.wijze === 'reeks' ? 'reeks' : 'lijst',
+  werkmap: null,                                      // { handle, naam, verbonden, klanten, fout }
+  sjabloon: null,                                     // { handle, naam, verbonden, object, portefeuille, dossier, namen, fout }
+  formulier: null, plan: null, totaal: null, compleet: false,
+  bezig: false, generatie: 0, laatsteRun: null, controleFout: '', klaarVoor: null,
+  schijfOpen: false,                                  // Schijf-kaart uitgeklapt, ook als alles verbonden is
+};
+const lijstCache = new Map();                          // pad → inhoud van een bestaande map
+const vk = { pad: [], terug: [], open: new Set(['']), paden: [], volg: true };  // verkenner; volg = meelopen met het formulier tot je zelf klikt
+
+const modus = wat => wat === 'werkmap' ? 'readwrite' : 'read';
+const verborgen = naam => /^[.~$]/.test(naam) || /^(desktop\.ini|thumbs\.db|system volume information)$/i.test(naam);
+const padSleutel = pad => pad.map(klein).join('\\');
+function foutTekst(e) {
+  const vertaling = { NotAllowedError: 'geen toestemming', NotFoundError: 'niet gevonden', InvalidModificationError: 'de map is niet leeg', NoModificationAllowedError: 'alleen-lezen of in gebruik', QuotaExceededError: 'de schijf is vol', TypeMismatchError: 'er staat al iets anders met deze naam', SecurityError: 'geblokkeerd door de browser', AbortError: 'afgebroken' };
+  return vertaling[e?.name] || e?.message || String(e);
+}
+
+/* ---------- Paden voor weergave en PowerShell ---------- */
+function basisPad(wat = 'werkmap') {
+  let p = String(wat === 'werkmap' ? instellingen.padWerkmap : instellingen.padSjabloon).trim().replace(/^"(.*)"$/, '$1').replace(/[\\/]+$/, '');
+  if (/^[a-z]:$/i.test(p)) p += '\\';
+  return p;
+}
+function werkmapWeergave(lang) {
+  const pad = basisPad();
+  const naam = staat.werkmap?.naam && !/^[\\/]?$/.test(staat.werkmap.naam) ? staat.werkmap.naam : '';
+  if (lang) return pad || naam || 'Werkmap';
+  return naam || (pad ? pad.split(/[\\/]/).filter(Boolean).pop() || pad : 'Werkmap');
+}
+function volledigPad(pad) {
+  const basis = (basisPad() || werkmapWeergave(false)).replace(/\\$/, '');
+  return [basis, ...pad].join('\\');
+}
+function padWaarschuwing(wat) {
+  const s = staat[wat], pad = basisPad(wat);
+  if (!s || !pad || /^[a-z]:\\$/i.test(pad) || /^\\\\[^\\]+\\[^\\]+$/.test(pad) || /^[\\/]?$/.test(s.naam)) return '';
+  const laatste = pad.split(/[\\/]/).filter(Boolean).pop() || '';
+  return klein(laatste) === klein(s.naam) ? '' : `Let op: dit pad eindigt niet op de gekozen map “${s.naam}”.`;
+}
+
+/* ---------- Mappen kiezen en verbinden ---------- */
+async function kiesMap(wat) {
+  if (!KAN_SCHRIJVEN || staat.bezig) return;
+  const opties = { id: wat === 'werkmap' ? 'mappenstructuur-werkmap' : 'mappenstructuur-sjabloon', mode: modus(wat) };
+  if (staat[wat]?.handle) opties.startIn = staat[wat].handle;
+  let handle;
+  try { handle = await window.showDirectoryPicker(opties); }
+  catch (e) {
+    if (e.name === 'AbortError') return;
+    if (opties.startIn) {
+      delete opties.startIn;
+      try { handle = await window.showDirectoryPicker(opties); }
+      catch (e2) { if (e2.name !== 'AbortError') meldSchijfFout(wat, `Map kiezen lukte niet: ${foutTekst(e2)}. Probeer het nog eens.`); return; }
+    } else {
+      meldSchijfFout(wat, e.name === 'SecurityError' || /system|systeem/i.test(e.message || '') ? 'Deze map mag de browser niet openen. Kies een map dieper in de structuur.' : `Map kiezen lukte niet: ${foutTekst(e)}`);
+      return;
+    }
+  }
+  await bewaarMap(wat, handle);
+  await koppel(wat, handle);
+}
+function meldSchijfFout(wat, tekst) {
+  if (staat[wat]) staat[wat].fout = tekst;
+  else staat[wat] = { handle: null, naam: '', verbonden: false, fout: tekst };
+  tekenSchijf();
+}
+async function koppel(wat, handle) {
+  staat[wat] = { handle, naam: handle.name, verbonden: true, fout: '', klanten: [] };
+  lijstCache.clear();
+  try {
+    if (wat === 'werkmap') await leesWerkmap();
+    else await leesSjabloon();
+  } catch (e) {
+    staat[wat].fout = `Lezen lukte niet: ${foutTekst(e)}`;
+    if (e.name === 'NotAllowedError') staat[wat].verbonden = false;
+  }
+  tekenSchijf();
+  vernieuw(true);
+}
+async function herstelKoppelingen() {
+  if (!KAN_SCHRIJVEN) return;
+  for (const wat of ['werkmap', 'sjabloon']) {
+    const handle = await haalMap(wat);
+    if (!handle) continue;
+    let toestemming = 'prompt';
+    try { toestemming = await handle.queryPermission({ mode: modus(wat) }); } catch {}
+    if (toestemming === 'granted') await koppel(wat, handle);
+    else staat[wat] = { handle, naam: handle.name, verbonden: false, fout: '', klanten: [] };
+  }
+  tekenSchijf();
+  vernieuw(true);
+}
+// Eén klik verbindt beide mappen: eerst alle toestemmingen vragen (snel achter elkaar), daarna pas lezen
+async function verbindAlles() {
+  if (staat.bezig) return;
+  const teDoen = ['werkmap', 'sjabloon'].filter(wat => staat[wat]?.handle && !staat[wat].verbonden);
+  const gelukt = [];
+  for (const wat of teDoen) {
+    const s = staat[wat];
+    try {
+      if (await s.handle.requestPermission({ mode: modus(wat) }) === 'granted') { s.fout = ''; gelukt.push(wat); }
+      else { s.fout = 'Geen toestemming gekregen. Klik nog eens op Verbinden en kies Toestaan.'; break; }
+    } catch (e) {
+      s.fout = e.name === 'NotFoundError' ? 'Deze map bestaat niet meer. Kies de map opnieuw.'
+        : e.name === 'SecurityError' ? 'Klik nog eens op Verbinden om ook deze map te verbinden.'
+        : `Verbinden lukte niet: ${foutTekst(e)}`;
+      break;
+    }
+  }
+  for (const wat of gelukt) await koppel(wat, staat[wat].handle);
+  tekenSchijf();
+}
+
+/* ---------- Schijf lezen ---------- */
+async function leesNamen(dir, pad, vers) {
+  const sleutel = padSleutel(pad);
+  if (!vers && lijstCache.has(sleutel)) return lijstCache.get(sleutel);
+  const lijst = new Map();
+  for await (const [naam, h] of dir.entries()) {
+    if (!verborgen(naam)) lijst.set(klein(naam), { naam, soort: h.kind === 'directory' ? 'map' : 'bestand' });
+  }
+  lijstCache.set(sleutel, lijst);
+  return lijst;
+}
+async function leesWerkmap() {
+  const wm = staat.werkmap;
+  const lijst = await leesNamen(wm.handle, [], true);
+  wm.klanten = [...lijst.values()].filter(e => e.soort === 'map').map(e => e.naam).sort(natuurlijk);
+}
+const sorteerKinderen = lijst => lijst.sort((a, b) => (a.soort === b.soort ? 0 : a.soort === 'map' ? -1 : 1) || natuurlijk(a.naam, b.naam));
+async function leesBoom(dir, teller) {
+  const kinderen = [];
+  for await (const [naam, h] of dir.entries()) {
+    if (verborgen(naam)) continue;
+    if (++teller.n > MAX_SJABLOON) throw new Error(`het sjabloon heeft meer dan ${getal(MAX_SJABLOON)} onderdelen. Klopt de gekozen map?`);
+    if (h.kind === 'directory') kinderen.push({ naam, soort: 'map', kinderen: await leesBoom(h, teller) });
+    else {
+      let grootte = 0;
+      try { grootte = (await h.getFile()).size; } catch {}
+      kinderen.push({ naam, soort: 'bestand', bron: h, grootte, kinderen: [] });
+    }
+  }
+  return sorteerKinderen(kinderen);
+}
+async function leesSjabloon() {
+  const sj = staat.sjabloon;
+  Object.assign(sj, { object: null, portefeuille: null, dossier: null, namen: {}, fout: '' });
+  const top = [];
+  for await (const [naam, h] of sj.handle.entries()) if (h.kind === 'directory') top.push([naam, h]);
+  const zoek = re => top.find(([naam]) => re.test(naam.trim()));
+  const teller = { n: 0 };
+  const obj = zoek(/^(enkel|los)\s*object(en)?$/i);
+  const pf = zoek(/^(portefeuille|portfolio)s?$/i);
+  if (obj) { sj.namen.object = obj[0]; sj.object = await leesBoom(obj[1], teller); }
+  if (pf) {
+    sj.namen.portefeuille = pf[0];
+    const inhoud = await leesBoom(pf[1], teller);
+    const i = inhoud.findIndex(k => k.soort === 'map' && /^dossier\s*(nummer|nr\.?)$/i.test(k.naam.trim()));
+    if (i >= 0) { sj.namen.dossier = inhoud[i].naam; sj.dossier = inhoud[i].kinderen; inhoud.splice(i, 1); }
+    sj.portefeuille = inhoud;
+  }
+  if (!obj && !pf) sj.fout = 'Hier staan geen mappen “enkel object” en “portefeuille”. Kies de map waar die twee in staan.';
+}
+function telBoom(kinderen) {
+  let mappen = 0, bestanden = 0;
+  (function loop(lijst) { for (const k of lijst || []) { if (k.soort === 'map') { mappen++; loop(k.kinderen); } else bestanden++; } })(kinderen);
+  return `${meervoud(mappen, 'map', 'mappen')}, ${meervoud(bestanden, 'bestand', 'bestanden')}`;
+}
+async function verversAlles() {
+  if (staat.bezig) return;
+  lijstCache.clear();
+  for (const wat of ['werkmap', 'sjabloon']) {
+    const s = staat[wat];
+    if (!s?.verbonden) continue;
+    try { s.fout = ''; if (wat === 'werkmap') await leesWerkmap(); else await leesSjabloon(); }
+    catch (e) { s.fout = `Lezen lukte niet: ${foutTekst(e)}`; if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') s.verbonden = false; }
+  }
+  tekenSchijf();
+  await vernieuwNu();
+}
+
+/* ---------- Formulier lezen en controleren ---------- */
+function controleerNaam(waarde) {
+  const naam = String(waarde).replace(/\s+/g, ' ').trim();
+  if (!naam) return { naam: '', leeg: true };
+  const verboden = [...new Set(naam.match(/[<>:"/\\|?*\u0000-\u001f]/g) || [])];
+  if (verboden.length) return { naam, fout: `Deze tekens mogen niet in een mapnaam: ${verboden.join(' ')}` };
+  if (/\.$/.test(naam)) return { naam, fout: 'Een mapnaam mag in Windows niet op een punt eindigen.' };
+  if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(naam)) return { naam, fout: `“${naam}” is een gereserveerde naam in Windows.` };
+  if (naam.length > 100) return { naam, fout: `Deze naam is te lang (${naam.length} tekens, maximaal 100).` };
+  return { naam };
+}
+// Geplakte tabel (bijv. een export met 'Asset id (dossier)' in de eerste kolom):
+// per regel telt alleen het eerste stukje, en alleen als dat 1 t/m 5 cijfers is.
+// Kopregels en filterteksten vallen daardoor vanzelf weg. Voorloopnullen die de
+// export heeft weggelaten, vullen we weer aan (4819 → 04819).
+// Geeft null terug als de tekst geen tabel is (gewoon een lijstje nummers).
+function nummersUitTabel(tekst) {
+  if (!/\t|[a-z]/i.test(tekst)) return null;
+  const nummers = [];
+  for (const regel of tekst.split(/\r?\n/)) {
+    const eerste = regel.trim().split(/\s+/)[0];
+    if (/^\d{1,5}$/.test(eerste)) {
+      const nr = eerste.padStart(5, '0');
+      if (!nummers.includes(nr)) nummers.push(nr);
+    }
+  }
+  return nummers;
+}
+function leesNummers() {
+  if (staat.soort === 'object') {
+    const w = $('invNummer').value.trim();
+    if (!w) return { nummers: [], leeg: true };
+    if (/^\d{5}$/.test(w)) return { nummers: [w] };
+    if (/^\d{1,4}$/.test(w)) return { nummers: [], hint: `Nog ${5 - w.length} ${5 - w.length === 1 ? 'cijfer' : 'cijfers'}. Een dossiernummer heeft altijd 5 cijfers.` };
+    return { nummers: [], fout: 'Een dossiernummer bestaat uit precies 5 cijfers.' };
+  }
+  if (staat.wijze === 'reeks') {
+    const s = $('invStart').value.trim(), a = $('invAantal').value.trim();
+    if (!s && !a) return { nummers: [], leeg: true };
+    if (!/^\d{5}$/.test(s)) return { nummers: [], hint: s ? `Het eerste nummer heeft nog ${5 - s.length} ${5 - s.length === 1 ? 'cijfer' : 'cijfers'} nodig.` : 'Vul het eerste nummer in.' };
+    if (!a) return { nummers: [], hint: 'Vul in hoeveel dossiers je wilt maken.' };
+    const n = Number(a), begin = Number(s);
+    if (!Number.isInteger(n) || n < 1) return { nummers: [], fout: 'Het aantal moet een heel getal zijn, 1 of meer.' };
+    if (n > MAX_NUMMERS) return { nummers: [], fout: `Maximaal ${MAX_NUMMERS} dossiers per keer.` };
+    if (begin + n - 1 > 99999) return { nummers: [], fout: `Dan loopt de reeks voorbij 99999 (het laatste nummer zou ${begin + n - 1} zijn).` };
+    return { nummers: Array.from({ length: n }, (_, i) => String(begin + i).padStart(5, '0')), reeks: true };
+  }
+  const veld = $('invLijst');
+  const delen = veld.value.split(/[\s,;]+/).filter(Boolean);
+  if (!delen.length) return { nummers: [], leeg: true };
+  // Het nummer waar je nog aan typt telt pas mee als het af is
+  let bezig = false;
+  if (document.activeElement === veld && !/[\s,;]$/.test(veld.value) && /^\d{1,4}$/.test(delen[delen.length - 1])) { delen.pop(); bezig = true; }
+  const nummers = [], ongeldig = [], dubbel = [], gezien = new Set();
+  for (const d of delen) {
+    if (!/^\d{5}$/.test(d)) { ongeldig.push(d); continue; }
+    if (gezien.has(d)) { if (!dubbel.includes(d)) dubbel.push(d); continue; }
+    gezien.add(d); nummers.push(d);
+  }
+  const r = { nummers, ongeldig, dubbel };
+  if (ongeldig.length) r.fout = `${ongeldig.length === 1 ? 'Dit is geen geldig nummer' : 'Dit zijn geen geldige nummers'}: ${ongeldig.slice(0, 6).join(', ')}${ongeldig.length > 6 ? ' …' : ''}. Een dossiernummer heeft altijd 5 cijfers.`;
+  else if (nummers.length > MAX_NUMMERS) r.fout = `Maximaal ${MAX_NUMMERS} dossiers per keer (nu ${getal(nummers.length)}).`;
+  else if (bezig) r.hint = nummers.length ? '' : 'Typ het nummer af (5 cijfers).';
+  if (bezig) r.bezig = true;
+  return r;
+}
+function leesFormulier() {
+  const klant = controleerNaam($('invKlant').value);
+  const portefeuille = controleerNaam($('invPortefeuille').value);
+  const wm = staat.werkmap;
+  if (klant.naam && !klant.fout && wm?.verbonden) {
+    const echt = wm.klanten.find(n => klein(n) === klein(klant.naam));
+    if (echt) klant.naam = echt;
+  }
+  return { klant, portefeuille, nummers: staat.soort ? leesNummers() : { nummers: [], leeg: true } };
+}
+function formulierFout(f) {
+  if (!f || !staat.soort) return '';
+  if (f.klant.fout) return `Opdrachtgever: ${f.klant.fout}`;
+  if (staat.soort === 'portefeuille' && f.portefeuille.fout) return `Portefeuille: ${f.portefeuille.fout}`;
+  return f.nummers.fout || '';
+}
+// Vingerafdruk van de opdracht, om te weten of het scherm nog over de net gemaakte opdracht gaat
+const formulierSleutel = f => JSON.stringify([staat.soort, klein(f.klant.naam), staat.soort === 'portefeuille' ? klein(f.portefeuille.naam) : '', f.nummers.nummers]);
+function ontbreekt(f) {
+  const lijst = [];
+  if (!f.klant.naam) lijst.push('de opdrachtgever');
+  if (staat.soort === 'portefeuille' && !f.portefeuille.naam) lijst.push('de naam van de portefeuille');
+  if (!f.nummers.nummers.length || f.nummers.hint) lijst.push(staat.soort === 'portefeuille' ? 'de dossiernummers' : 'het dossiernummer');
+  return lijst;
+}
+
+/* ---------- Plan: wat er gemaakt gaat worden ---------- */
+const kloon = lijst => (lijst || []).map(k => ({ naam: k.naam, soort: k.soort, bron: k.bron, grootte: k.grootte, kinderen: kloon(k.kinderen) }));
+function bouwPlan(f) {
+  if (!staat.soort) return null;
+  const sj = staat.sjabloon?.verbonden ? staat.sjabloon : null;
+  const wortel = { naam: werkmapWeergave(false), soort: 'map', rol: 'werkmap', kinderen: [] };
+  const klantOk = f.klant.naam && !f.klant.fout;
+  const klant = { naam: klantOk ? f.klant.naam : 'Opdrachtgever', soort: 'map', rol: 'opdrachtgever', invullen: !klantOk, kinderen: [] };
+  wortel.kinderen.push(klant);
+  const nummers = f.nummers.nummers.length ? f.nummers.nummers : [null];
+  const dossier = (nr, inhoud) => ({ naam: nr || 'Dossiernummer', soort: 'map', rol: 'dossier', invullen: !nr, kinderen: kloon(inhoud) });
+  if (staat.soort === 'object') {
+    klant.kinderen.push(dossier(nummers[0], sj?.object));
+  } else {
+    const p = f.portefeuille, pfOk = p.naam && !p.fout;
+    const pf = { naam: pfOk ? p.naam : 'Portefeuille', soort: 'map', rol: 'portefeuille', invullen: !pfOk, kinderen: kloon(sj?.portefeuille) };
+    for (const nr of nummers) pf.kinderen.push(dossier(nr, sj?.dossier));
+    sorteerKinderen(pf.kinderen);
+    klant.kinderen.push(pf);
+  }
+  return wortel;
+}
+function zetStatus(k, s) { k.status = k.invullen ? 'invullen' : s; for (const c of k.kinderen) zetStatus(c, s); }
+function zetStatusOnder(k, s) { for (const c of k.kinderen) zetStatus(c, s); }
+function markeerZonderSchijf(k, s) { k.status = k.invullen ? 'invullen' : s; for (const c of k.kinderen) markeerZonderSchijf(c, s); }
+// Loopt het plan langs de echte schijf: wat bestaat al, wat is nieuw, waar zit een bestand met dezelfde naam?
+async function controleerBestaan(plan, gen) {
+  const wm = staat.werkmap;
+  if (!wm?.verbonden) { markeerZonderSchijf(plan, 'gepland'); return; }
+  plan.status = 'bestaat';
+  async function loop(knoop, dir, pad) {
+    const bestaand = await leesNamen(dir, pad);
+    if (gen !== staat.generatie) return;
+    for (const kind of knoop.kinderen) {
+      if (kind.invullen) { kind.status = 'invullen'; zetStatusOnder(kind, 'nieuw'); continue; }
+      const treffer = bestaand.get(klein(kind.naam));
+      if (!treffer) { zetStatus(kind, 'nieuw'); continue; }
+      kind.naam = treffer.naam;
+      if (treffer.soort !== kind.soort) { kind.status = 'conflict'; zetStatusOnder(kind, 'geblokkeerd'); continue; }
+      kind.status = 'bestaat';
+      if (kind.soort === 'map' && kind.kinderen.length) {
+        let sub;
+        try { sub = await dir.getDirectoryHandle(treffer.naam); }
+        catch { zetStatusOnder(kind, 'onbekend'); continue; }
+        await loop(kind, sub, [...pad, treffer.naam]);
+        if (gen !== staat.generatie) return;
+      }
+    }
+    const inPlan = new Set(knoop.kinderen.map(k => klein(k.naam)));
+    knoop.anders = { mappen: 0, bestanden: 0 };
+    for (const [sleutel, e] of bestaand) if (!inPlan.has(sleutel)) knoop.anders[e.soort === 'map' ? 'mappen' : 'bestanden']++;
+  }
+  await loop(plan, wm.handle, []);
+}
+function telPlan(plan) {
+  const t = { mappen: 0, bestanden: 0, gepland: 0, bestaat: 0, conflict: 0, conflictNamen: [], dossiersBestaan: [], dossiersAanvullen: [], langste: 0 };
+  const basis = basisPad();
+  (function loop(k, lengte) {
+    for (const c of k.kinderen) {
+      const l = lengte + 1 + c.naam.length;
+      if (c.status === 'nieuw') { c.soort === 'map' ? t.mappen++ : t.bestanden++; t.langste = Math.max(t.langste, l); }
+      else if (c.status === 'gepland') { t.gepland++; t.langste = Math.max(t.langste, l); }
+      else if (c.status === 'bestaat') {
+        if (c.rol === 'dossier') { t.dossiersBestaan.push(c.naam); if (telNieuw(c)) t.dossiersAanvullen.push(c.naam); }
+        if (!c.rol) t.bestaat++;
+      }
+      else if (c.status === 'conflict') { t.conflict++; t.conflictNamen.push(c.naam); }
+      loop(c, l);
+    }
+  })(plan, basis.replace(/\\$/, '').length);
+  if (!basis) t.langste = 0;
+  return t;
+}
+const telNieuw = k => k.kinderen.reduce((n, c) => n + (c.status === 'nieuw' ? 1 : 0) + telNieuw(c), 0);
+function hoofdPad(plan) {
+  const klant = plan?.kinderen[0];
+  if (!klant) return [];
+  const doel = klant.kinderen.find(k => k.rol === 'portefeuille') || klant.kinderen.find(k => k.rol === 'dossier');
+  return doel ? [klant.naam, doel.naam] : [klant.naam];
+}
+
+/* ---------- Alles opnieuw tekenen ---------- */
+let vernieuwTimer = 0;
+function vernieuw(direct) { clearTimeout(vernieuwTimer); vernieuwTimer = setTimeout(vernieuwNu, direct ? 0 : 150); }
+async function vernieuwNu() {
+  clearTimeout(vernieuwTimer);
+  const gen = ++staat.generatie;
+  const f = leesFormulier();
+  staat.formulier = f;
+  tekenStappen();
+  const plan = bouwPlan(f);
+  let controleFout = '';
+  if (plan) {
+    try { await controleerBestaan(plan, gen); }
+    catch (e) {
+      if (gen !== staat.generatie) return;
+      controleFout = foutTekst(e);
+      markeerZonderSchijf(plan, 'onbekend');
+      if (e.name === 'NotAllowedError' && staat.werkmap) { staat.werkmap.verbonden = false; tekenSchijf(); }
+    }
+  }
+  if (gen !== staat.generatie) return;
+  staat.controleFout = controleFout;
+  staat.plan = plan;
+  staat.totaal = plan ? telPlan(plan) : null;
+  tekenVeldMeldingen();
+  tekenVerkenner();
+  tekenMeldingen();
+  tekenActie();
+  zoeklijsten.forEach(z => z.ververs());
+  if ($('dlgPs').open) tekenPs();
+}
+
+function tekenStappen() {
+  const f = staat.formulier, isPf = staat.soort === 'portefeuille', n = f.nummers;
+  document.querySelectorAll('.keuze').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.soort === staat.soort)));
+  $('stapPortefeuille').hidden = !isPf;
+  $('nrNummers').textContent = isPf ? '4' : '3';
+  $('kopNummers').textContent = isPf ? 'Dossiernummers' : 'Dossiernummer';
+  $('uitlegNummers').textContent = isPf ? 'Elk object krijgt een eigen map in de portefeuille. Altijd 5 cijfers.' : 'Altijd 5 cijfers, bijvoorbeeld 01234.';
+  $('nummerEnkel').hidden = isPf;
+  $('nummerMeer').hidden = !isPf;
+  $('wijzeLijst').hidden = staat.wijze !== 'lijst';
+  $('wijzeReeks').hidden = staat.wijze !== 'reeks';
+  document.querySelectorAll('#segWijze button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wijze === staat.wijze)));
+  const klaar = {
+    stapSoort: !!staat.soort,
+    stapKlant: !!staat.soort && !!f.klant.naam && !f.klant.fout,
+    stapPortefeuille: isPf && !!f.portefeuille.naam && !f.portefeuille.fout,
+    stapNummers: !!staat.soort && n.nummers.length > 0 && !n.fout && !n.hint,
+  };
+  const volgorde = ['stapSoort', 'stapKlant', ...(isPf ? ['stapPortefeuille'] : []), 'stapNummers'];
+  const actief = volgorde.find(id => !klaar[id]);
+  for (const id of ['stapSoort', 'stapKlant', 'stapPortefeuille', 'stapNummers']) {
+    $(id).classList.toggle('klaar', volgorde.includes(id) && klaar[id]);
+    $(id).classList.toggle('actief', id === actief);
+  }
+  staat.compleet = volgorde.every(id => klaar[id]);
+  pasToegangToe();
+}
+function pasToegangToe() {
+  const uit = staat.bezig, wacht = !staat.soort;
+  document.querySelectorAll('.keuze').forEach(b => { b.disabled = uit; });
+  for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal', 'padWerkmap', 'padSjabloon']) $(id).disabled = uit || (wacht && !id.startsWith('pad'));
+  document.querySelectorAll('#segWijze button').forEach(b => { b.disabled = uit || wacht; });
+  for (const id of ['stapKlant', 'stapPortefeuille', 'stapNummers']) $(id).classList.toggle('wacht', wacht);
+  document.querySelectorAll('#kaartSchijf button').forEach(b => { b.disabled = uit; });
+  $('vkVervers').disabled = uit || !staat.werkmap?.verbonden;
+}
+
+function tekenSchijf() {
+  // Alles verbonden en in orde? Dan alleen één smalle regel tonen.
+  const wm = staat.werkmap, sj = staat.sjabloon;
+  const inOrde = KAN_SCHRIJVEN && !!wm?.verbonden && !!sj?.verbonden && !wm.fout && !sj.fout && !!sj.object && !!sj.portefeuille && !!sj.dossier;
+  const kort = inOrde && !staat.schijfOpen;
+  $('schijfKort').hidden = !kort;
+  $('schijfVol').hidden = kort;
+  $('knopSchijfDicht').hidden = !inOrde;
+  if (inOrde) {
+    $('kortWerkmap').textContent = werkmapWeergave(true);
+    $('kortWerkmap').title = werkmapWeergave(true);
+    $('kortSjabloon').textContent = `${meervoud(wm.klanten.length, 'opdrachtgever', 'opdrachtgevers')} · sjabloon: ${sj.naam}`;
+  }
+  // Eén knop om opnieuw te verbinden (Chrome vraagt na een herstart soms opnieuw toestemming)
+  const opnieuw = KAN_SCHRIJVEN ? ['werkmap', 'sjabloon'].filter(w => staat[w]?.handle && !staat[w].verbonden) : [];
+  $('verbindBalk').hidden = !opnieuw.length;
+  $('verbindTekst').textContent = opnieuw.length === 2
+    ? 'De browser vraagt opnieuw toestemming voor beide mappen. Klik op Verbinden en kies twee keer Toestaan.'
+    : `De browser vraagt opnieuw toestemming voor de ${opnieuw[0] === 'werkmap' ? 'werkmap' : 'sjabloonmap'}. Klik op Verbinden en kies Toestaan.`;
+  $('rijWerkmap').innerHTML = koppelingHtml('werkmap');
+  $('rijSjabloon').innerHTML = koppelingHtml('sjabloon');
+  for (const [wat, id] of [['werkmap', 'meldPadWerkmap'], ['sjabloon', 'meldPadSjabloon']]) {
+    const w = padWaarschuwing(wat);
+    $(id).textContent = w;
+    $(id).classList.toggle('fout', !!w);
+  }
+  const pil = $('verbinding');
+  pil.classList.toggle('aan', !!wm?.verbonden);
+  pil.classList.toggle('half', !!wm && !wm.verbonden);
+  pil.querySelector('span').textContent = !KAN_SCHRIJVEN ? 'Alleen voorbeeld' : wm?.verbonden ? `Verbonden met ${werkmapWeergave(false)}` : wm?.handle ? 'Niet verbonden' : 'Geen werkmap';
+  pasToegangToe();
+}
+function koppelingHtml(wat) {
+  const s = staat[wat];
+  const titel = wat === 'werkmap' ? 'Werkmap' : 'Sjabloonmap';
+  const uitleg = wat === 'werkmap' ? 'De map met alle opdrachtgevers, bijvoorbeeld T:\\Taxaties.' : 'De map waarin “enkel object” en “portefeuille” staan.';
+  let naam, info, chip = '', knoppen = '';
+  if (!KAN_SCHRIJVEN) {
+    naam = 'Niet beschikbaar';
+    info = 'Deze browser kan geen mappen openen. Gebruik Edge of Chrome.';
+  } else if (!s?.handle) {
+    naam = 'Nog niet gekozen';
+    info = esc(uitleg);
+    knoppen = `<button type="button" class="knop knop-navy knop-s" data-kies="${wat}">Kies map…</button>`;
+  } else if (!s.verbonden) {
+    naam = s.naam;
+    info = 'Wacht op toestemming van de browser.';
+    chip = '<span class="chip c-let">Niet verbonden</span>';
+    knoppen = `<button type="button" class="knop knop-tekst knop-s" data-kies="${wat}">Andere map…</button>`;
+  } else {
+    naam = s.naam;
+    chip = '<span class="chip c-goed">Verbonden</span>';
+    knoppen = `<button type="button" class="knop knop-wit knop-s" data-kies="${wat}">Wijzig…</button>`;
+    if (wat === 'werkmap') info = `${meervoud(s.klanten.length, 'opdrachtgever', 'opdrachtgevers')} gevonden.`;
+    else {
+      const delen = [];
+      delen.push(s.object ? `<b title="${esc(telBoom(s.object))}">${esc(s.namen.object)}</b>` : '<span class="fouttekst">“enkel object” ontbreekt</span>');
+      delen.push(s.portefeuille ? `<b title="${esc(telBoom(s.portefeuille))}">${esc(s.namen.portefeuille)}</b>${s.dossier ? ` (met <b title="${esc(telBoom(s.dossier))}">${esc(s.namen.dossier)}</b>)` : ' <span class="fouttekst">(zonder “Dossiernummer”)</span>'}` : '<span class="fouttekst">“portefeuille” ontbreekt</span>');
+      info = `Gevonden: ${delen.join(' · ')}`;
+    }
+  }
+  if (s?.fout) info = `<span class="fouttekst">${esc(s.fout)}</span>`;
+  const dis = staat.bezig ? ' disabled' : '';
+  return `<span class="koppeling-icoon">${wat === 'werkmap' ? ICOON.schijf : ICOON.sjabloon}</span>
+    <div class="koppeling-tekst"><span class="kop">${titel} ${chip}</span><b title="${esc(naam)}">${esc(naam)}</b><span class="zacht">${info}</span></div>
+    <div class="koppeling-knoppen">${knoppen.replace(/<button /g, `<button${dis} `)}</div>`;
+}
+
+const STATUS = {
+  nieuw: ['c-geel', 'Nieuw'],
+  bestaat: ['c-grijs', 'Bestaat al'],
+  invullen: ['c-let', 'Nog invullen'],
+  gepland: ['c-teal', 'Gepland'],
+  conflict: ['c-rood', 'Naam bezet'],
+  geblokkeerd: ['c-rood', 'Kan niet'],
+  onbekend: ['c-grijs', 'Onbekend'],
+};
+const statusChip = k => { const [kl, t] = STATUS[k.status] || STATUS.onbekend; return `<span class="chip ${kl}">${t}</span>`; };
+const statusKlasse = k => `is-${k.status || 'onbekend'}`;
+
+function zetMelding(id, html, fout) { const el = $(id); el.innerHTML = html; el.classList.toggle('fout', !!fout); }
+function statusRegel(knoop, wat) {
+  switch (knoop.status) {
+    case 'bestaat': {
+      const inhoud = lijstCache.get(padSleutel(wat === 'opdrachtgever' ? [knoop.naam] : hoofdPad(staat.plan)));
+      const n = inhoud ? [...inhoud.values()].filter(e => e.soort === 'map').length : 0;
+      return `<span class="chip c-goed">Bestaande map</span><span>${n ? `Er ${n === 1 ? 'staat' : 'staan'} al ${meervoud(n, 'map', 'mappen')} in.` : 'De map is nog leeg.'}</span>`;
+    }
+    case 'nieuw': return '<span class="chip c-geel">Nieuwe map</span><span>Wordt aangemaakt.</span>';
+    case 'gepland': return '<span class="chip c-teal">Niet gecontroleerd</span><span>Verbind de werkmap om te zien of deze map al bestaat.</span>';
+    case 'conflict': return '<span class="chip c-rood">Naam bezet</span><span>Er staat al een bestand met deze naam.</span>';
+    default: return '';
+  }
+}
+function tekenVeldMeldingen() {
+  const f = staat.formulier, plan = staat.plan;
+  const wm = staat.werkmap?.verbonden;
+  const klant = plan?.kinderen[0];
+  const pf = klant?.kinderen.find(k => k.rol === 'portefeuille');
+  // opdrachtgever
+  if (f.klant.fout) zetMelding('meldKlant', esc(f.klant.fout), true);
+  else if (!f.klant.naam) zetMelding('meldKlant', !staat.soort ? '' : wm ? `Kies uit ${meervoud(staat.werkmap.klanten.length, 'bestaande opdrachtgever', 'bestaande opdrachtgevers')} of typ een nieuwe naam.` : 'Typ de naam van de opdrachtgever.');
+  else zetMelding('meldKlant', klant ? statusRegel(klant, 'opdrachtgever') : '');
+  $('invKlant').classList.toggle('fout', !!f.klant.fout);
+  // portefeuille
+  if (f.portefeuille.fout) zetMelding('meldPortefeuille', esc(f.portefeuille.fout), true);
+  else if (!f.portefeuille.naam) zetMelding('meldPortefeuille', klant?.status === 'bestaat' && portefeuilleNamen().length ? `Kies een bestaande portefeuille van ${esc(klant.naam)} of typ een nieuwe naam.` : 'Typ de naam van de portefeuille.');
+  else zetMelding('meldPortefeuille', pf ? statusRegel(pf, 'portefeuille') : '');
+  $('invPortefeuille').classList.toggle('fout', !!f.portefeuille.fout);
+  // dossiernummer(s)
+  const n = f.nummers;
+  if (staat.soort === 'object') {
+    const d = klant?.kinderen.find(k => k.rol === 'dossier');
+    if (n.fout) zetMelding('meldNummer', esc(n.fout), true);
+    else if (n.hint) zetMelding('meldNummer', esc(n.hint));
+    else if (!n.nummers.length) zetMelding('meldNummer', 'Typ het dossiernummer (5 cijfers).');
+    else if (d?.status === 'bestaat') {
+      const mist = telNieuw(d);
+      zetMelding('meldNummer', `<span class="chip c-grijs">Bestaat al</span><span>${mist ? `${meervoud(mist, 'onderdeel', 'onderdelen')} uit het sjabloon ${mist === 1 ? 'ontbreekt en wordt' : 'ontbreken en worden'} aangevuld. Er wordt niets overschreven.` : 'Alles uit het sjabloon staat er al in.'}</span>`);
+    }
+    else if (d?.status === 'nieuw') zetMelding('meldNummer', '<span class="chip c-geel">Nieuw dossier</span>');
+    else if (d) zetMelding('meldNummer', statusRegel(d, 'dossier'));
+    $('invNummer').classList.toggle('fout', !!n.fout);
+  } else if (staat.soort === 'portefeuille') {
+    const status = new Map((pf?.kinderen || []).filter(k => k.rol === 'dossier' && !k.invullen).map(k => [k.naam, k.status]));
+    const chips = [];
+    for (const o of (n.ongeldig || []).slice(0, 20)) chips.push(`<span class="nummer fout" title="Geen 5 cijfers">${esc(o)}</span>`);
+    for (const d of n.dubbel || []) chips.push(`<span class="nummer dubbel" title="Staat er meer dan één keer in; wordt één keer gemaakt">${esc(d)} (dubbel)</span>`);
+    const max = 60;
+    for (const nr of n.nummers.slice(0, max)) {
+      const st = status.get(nr);
+      const [klasse, titel] = { bestaat: ['bestaat', 'Bestaat al'], nieuw: ['nieuw', 'Nieuw'], conflict: ['fout', 'Naam bezet: er staat al een bestand met deze naam'] }[st] || ['', ''];
+      chips.push(`<span class="nummer ${klasse}" title="${titel}">${nr}</span>`);
+    }
+    if (n.nummers.length > max) chips.push(`<span class="nummer meer">en nog ${getal(n.nummers.length - max)}</span>`);
+    $('chipsNummers').innerHTML = chips.join('');
+    if (n.fout) zetMelding('meldNummers', esc(n.fout), true);
+    else if (n.hint) zetMelding('meldNummers', esc(n.hint));
+    else if (!n.nummers.length) zetMelding('meldNummers', staat.wijze === 'reeks' ? 'Bijvoorbeeld: eerste nummer 12123 en aantal 24 geeft 12123 t/m 12146.' : '');
+    else {
+      const bestaan = [...status.values()].filter(s => s === 'bestaat').length;
+      let tekst = `<b>${meervoud(n.nummers.length, 'dossier', 'dossiers')}</b>`;
+      if (n.reeks && n.nummers.length > 1) tekst += ` · ${n.nummers[0]} t/m ${n.nummers[n.nummers.length - 1]}`;
+      if (bestaan) tekst += ` · ${meervoud(bestaan, 'bestaat', 'bestaan')} al`;
+      if (n.dubbel?.length) tekst += ` · ${meervoud(n.dubbel.length, 'nummer stond', 'nummers stonden')} er dubbel in`;
+      zetMelding('meldNummers', tekst);
+    }
+    $('invLijst').classList.toggle('fout', !!n.fout && staat.wijze === 'lijst');
+    $('invAantal').classList.toggle('fout', !!n.fout && staat.wijze === 'reeks');
+  }
+  if (staat.soort !== 'portefeuille') $('chipsNummers').innerHTML = '';
+}
+
+function tekenMeldingen() {
+  const m = [];
+  if (!KAN_SCHRIJVEN) m.push(['fout', 'Deze browser kan zelf geen mappen maken. Open de pagina in <b>Edge</b> of <b>Chrome</b>, of gebruik het PowerShell-script.']);
+  if (staat.soort) {
+    const sj = staat.sjabloon;
+    if (KAN_SCHRIJVEN && !sj?.handle) m.push(['info', 'Er is nog geen sjabloonmap gekozen. Zonder sjabloon worden alleen de hoofdmappen gemaakt, zonder de standaard submappen.']);
+    else if (KAN_SCHRIJVEN && !sj.verbonden) m.push(['info', 'De sjabloonmap is nog niet verbonden. Klik bij Schijf op <b>Verbinden</b> om de standaard submappen mee te nemen.']);
+    else if (sj?.verbonden) {
+      if (sj.fout) m.push(['let', esc(sj.fout)]);
+      else if (staat.soort === 'object' && !sj.object) m.push(['let', 'In de sjabloonmap ontbreekt de map <b>enkel object</b>. Het dossier wordt zonder submappen gemaakt.']);
+      else if (staat.soort === 'portefeuille' && !sj.portefeuille) m.push(['let', 'In de sjabloonmap ontbreekt de map <b>portefeuille</b>. De portefeuille wordt zonder submappen gemaakt.']);
+      else if (staat.soort === 'portefeuille' && !sj.dossier) m.push(['let', 'In de map <b>portefeuille</b> van het sjabloon ontbreekt de map <b>Dossiernummer</b>. De dossiermappen worden zonder submappen gemaakt.']);
+    }
+    const t = staat.totaal;
+    if (staat.controleFout) m.push(['fout', `De werkmap kon niet worden gelezen: ${esc(staat.controleFout)}.`]);
+    if (t?.dossiersAanvullen.length) {
+      const lijst = t.dossiersAanvullen;
+      m.push(['let', `${lijst.length === 1 ? `Dossier <b>${esc(lijst[0])}</b> bestaat` : `${lijst.length} dossiers bestaan`} al${lijst.length > 1 ? ` (${esc(lijst.slice(0, 8).join(', '))}${lijst.length > 8 ? ' …' : ''})` : ''}. Wat uit het sjabloon ontbreekt, wordt aangevuld; er wordt niets overschreven.`]);
+    }
+    if (t?.conflict) {
+      const namen = t.conflictNamen.slice(0, 5).map(n => `<b>${esc(n)}</b>`).join(', ') + (t.conflict > 5 ? ' …' : '');
+      m.push(['fout', `${t.conflict === 1 ? `De map ${namen} kan` : `De mappen ${namen} kunnen`} niet worden gemaakt, omdat er al een bestand met dezelfde naam staat. ${t.conflict === 1 ? 'Die wordt' : 'Die worden'} overgeslagen, met alles wat erin zou komen.`]);
+    }
+    if (t?.langste > PAD_LIMIET) m.push(['let', `Het langste pad wordt ${t.langste} tekens. Windows kan moeite hebben met paden langer dan 248 tekens. Kies eventueel een kortere naam.`]);
+  }
+  $('meldingen').innerHTML = m.map(([soort, html]) => `<div class="blok ${soort}">${ICOON[soort]}<div>${html}</div></div>`).join('');
+}
+
+function tekenActie() {
+  const f = staat.formulier, t = staat.totaal, wm = staat.werkmap;
+  let titel, sub, kan = false;
+  const fout = formulierFout(f);
+  if (!staat.soort) { titel = 'Nog niets om te maken'; sub = 'Begin bij stap 1: kies de soort opdracht.'; }
+  else if (fout) { titel = 'Controleer je invoer'; sub = fout; }
+  else if (!staat.compleet) { titel = 'Nog niet compleet'; sub = `Vul nog in: ${ontbreekt(f).join(', ')}.`; }
+  else if (!KAN_SCHRIJVEN) { titel = 'Klaar om te maken'; sub = 'Deze browser maakt zelf geen mappen. Gebruik het PowerShell-script.'; }
+  else if (!wm?.handle) { titel = 'Klaar om te maken'; sub = 'Kies eerst de werkmap, bij Schijf.'; }
+  else if (!wm.verbonden) { titel = 'Klaar om te maken'; sub = 'Verbind eerst de werkmap, bij Schijf.'; }
+  else if (staat.controleFout) { titel = 'Werkmap niet bereikbaar'; sub = 'Controleer de verbinding met de schijf en klik op Vernieuwen.'; }
+  else if (!(t.mappen + t.bestanden) && staat.klaarVoor === formulierSleutel(f)) {
+    // net gemaakt: niet "kan niet" of "bestaat al" tonen, maar gewoon dat het klaar is
+    titel = 'Klaar';
+    sub = t.conflict ? `Alles is aangemaakt, behalve ${meervoud(t.conflict, 'map', 'mappen')} waar al een bestand met die naam staat.` : 'Alles is aangemaakt. Begin een nieuwe opdracht of pas iets aan.';
+  }
+  else if (!(t.mappen + t.bestanden) && t.conflict) { titel = 'Kan niet worden gemaakt'; sub = 'Er staat al een bestand met dezelfde naam als een map die je wilt maken. Kies een andere naam of haal dat bestand eerst weg.'; }
+  else if (!(t.mappen + t.bestanden)) { titel = 'Alles bestaat al'; sub = 'Er hoeft niets te worden gemaakt.'; }
+  else {
+    titel = `${meervoud(t.mappen, 'map', 'mappen')}${t.bestanden ? ` en ${meervoud(t.bestanden, 'bestand', 'bestanden')}` : ''} aanmaken`;
+    const klant = staat.plan.kinderen[0];
+    const delen = [];
+    if (klant.status === 'bestaat') delen.push(`In de bestaande map ${klant.naam}.`);
+    if (t.bestaat) delen.push(`${meervoud(t.bestaat, 'onderdeel bestaat', 'onderdelen bestaan')} al en ${t.bestaat === 1 ? 'blijft' : 'blijven'} zoals ${t.bestaat === 1 ? 'het is' : 'ze zijn'}.`);
+    delen.push('Er wordt niets overschreven.');
+    sub = delen.join(' ');
+    kan = true;
+  }
+  if (staat.bezig) return;
+  $('actieTitel').textContent = titel;
+  $('actieSub').textContent = sub;
+  $('knopStart').disabled = !kan;
+  $('knopPs').disabled = !staat.compleet || !!fout;
+}
+
+/* ---------- Verkenner ---------- */
+function knoopOp(pad) {
+  let k = staat.plan;
+  for (const naam of pad) {
+    if (!k) return null;
+    k = k.kinderen.find(c => c.soort === 'map' && klein(c.naam) === klein(naam));
+  }
+  return k || null;
+}
+function focusPad() {
+  const pad = hoofdPad(staat.plan);
+  return pad;
+}
+function openPad(pad) { for (let i = 0; i <= pad.length; i++) vk.open.add(padSleutel(pad.slice(0, i))); }
+function gaNaar(pad, metGeschiedenis = true) {
+  if (!knoopOp(pad)) return;
+  if (metGeschiedenis && padSleutel(pad) !== padSleutel(vk.pad)) vk.terug.push(vk.pad);
+  vk.pad = pad;
+  vk.volg = false;
+  openPad(pad);
+  tekenVerkenner();
+}
+function tekenVerkenner() {
+  const plan = staat.plan;
+  $('vkLeeg').hidden = !!plan;
+  $('vkLijf').hidden = !plan;
+  if (!plan) {
+    $('vkAdres').innerHTML = '';
+    $('vkStatus').textContent = '';
+    $('vkSamenvatting').innerHTML = '';
+    $('vkTerug').disabled = $('vkOmhoog').disabled = true;
+    return;
+  }
+  if (vk.volg || !knoopOp(vk.pad)) { vk.pad = focusPad(); openPad(vk.pad); vk.volg = true; }
+  const huidig = knoopOp(vk.pad) || plan;
+  vk.paden = [];
+  const padId = pad => { vk.paden.push(pad); return vk.paden.length - 1; };
+  // adresbalk
+  const stukken = [[], ...vk.pad.map((_, i) => vk.pad.slice(0, i + 1))];
+  $('vkAdres').innerHTML = stukken.map((p, i) => {
+    const k = knoopOp(p), laatste = i === stukken.length - 1;
+    const label = i === 0 ? werkmapWeergave(true) : k.naam;
+    return `${i ? '<span class="kruimel-sep" aria-hidden="true">›</span>' : ''}<button type="button" class="kruimel${k.invullen ? ' is-invullen' : ''}" data-ga="${padId(p)}" title="${esc(label)}"${laatste ? ' aria-current="location"' : ''}>${i === 0 ? icoonMap(16) : ''}<span>${esc(label)}</span></button>`;
+  }).join('');
+  $('vkAdres').scrollLeft = $('vkAdres').scrollWidth;
+  // mappenboom
+  $('vkBoom').innerHTML = boomHtml(plan, [], 0, padId);
+  // inhoud van de huidige map
+  const a = huidig.anders;
+  let rijen = huidig.kinderen.map(k => {
+    const naamHtml = `<span class="vk-naam">${k.soort === 'map' ? icoonMap() : icoonBestand(extensie(k.naam))}<span class="vk-naam-tekst">${esc(k.naam)}</span></span><span class="vk-st">${statusChip(k)}</span><span class="vk-type">${esc(typeNaam(k))}</span>`;
+    if (k.soort === 'map') {
+      const titel = `${k.naam} · ${meervoud(k.kinderen.length, 'item', 'items')}`;
+      return `<button type="button" class="vk-rij ${statusKlasse(k)}" data-ga="${padId([...vk.pad, k.naam])}" title="${esc(titel)}">${naamHtml}</button>`;
+    }
+    return `<div class="vk-rij is-bestand ${statusKlasse(k)}" title="${esc(`${k.naam} · ${grootteTekst(k.grootte)}`)}">${naamHtml}</div>`;
+  }).join('');
+  if (a && (a.mappen || a.bestanden)) {
+    const delen = [];
+    if (a.mappen) delen.push(meervoud(a.mappen, 'andere map', 'andere mappen'));
+    if (a.bestanden) delen.push(meervoud(a.bestanden, a.mappen ? 'bestand' : 'ander bestand', a.mappen ? 'bestanden' : 'andere bestanden'));
+    rijen += `<div class="vk-anders">+ ${delen.join(' en ')} die hier al ${a.mappen + a.bestanden === 1 ? 'staat' : 'staan'} (niet getoond)</div>`;
+  }
+  if (!rijen) rijen = '<div class="vk-leegmap">Deze map blijft leeg.</div>';
+  $('vkRijen').innerHTML = rijen;
+  $('vkRijen').scrollTop = 0;
+  // statusbalk en samenvatting
+  const nieuw = huidig.kinderen.filter(k => k.status === 'nieuw').length;
+  const st = [meervoud(huidig.kinderen.length, 'item', 'items')];
+  if (nieuw) st.push(`${getal(nieuw)} nieuw`);
+  const bestaat = huidig.kinderen.filter(k => k.status === 'bestaat').length;
+  if (bestaat) st.push(`${getal(bestaat)} bestaat al`);
+  $('vkStatus').innerHTML = st.map(esc).map(s => `<span>${s}</span>`).join('');
+  const t = staat.totaal;
+  const sam = [];
+  if (t.mappen) sam.push(`<span class="chip c-geel">${meervoud(t.mappen, 'nieuwe map', 'nieuwe mappen')}</span>`);
+  if (t.bestanden) sam.push(`<span class="chip c-geel">${meervoud(t.bestanden, 'bestand', 'bestanden')}</span>`);
+  if (t.gepland) sam.push(`<span class="chip c-teal">${meervoud(t.gepland, 'onderdeel', 'onderdelen')} gepland</span>`);
+  $('vkSamenvatting').innerHTML = sam.join('');
+  $('vkTerug').disabled = !vk.terug.length;
+  $('vkOmhoog').disabled = !vk.pad.length;
+}
+function boomHtml(knoop, pad, diepte, padId) {
+  const sleutel = padSleutel(pad);
+  const submappen = knoop.kinderen.filter(k => k.soort === 'map');
+  const open = submappen.length > 0 && vk.open.has(sleutel);
+  const huidig = sleutel === padSleutel(vk.pad);
+  const label = diepte === 0 ? werkmapWeergave(false) : knoop.naam;
+  let html = `<div class="boom-rij${huidig ? ' huidig' : ''}" role="treeitem" aria-level="${diepte + 1}" aria-selected="${huidig}"${submappen.length ? ` aria-expanded="${open}"` : ''} style="--diepte:${diepte}">`
+    + `<button type="button" class="boom-pijl" data-wissel="${padId(pad)}" tabindex="-1" aria-label="${open ? 'Inklappen' : 'Uitklappen'}"${submappen.length ? '' : ' disabled'}>${ICOON.pijl}</button>`
+    + `<button type="button" class="boom-naam ${statusKlasse(knoop)}" data-ga="${padId(pad)}" title="${esc(label)}">${icoonMap(16)}<span>${esc(label)}</span>${knoop.status === 'nieuw' && diepte ? '<i class="stip" title="Nieuw"></i>' : ''}</button></div>`;
+  if (open) html += `<div role="group">${submappen.map(k => boomHtml(k, [...pad, k.naam], diepte + 1, padId)).join('')}</div>`;
+  return html;
+}
+
+/* ---------- Suggesties (bestaande mappen) ---------- */
+function portefeuilleNamen() {
+  const klant = staat.plan?.kinderen[0];
+  if (!klant || klant.status !== 'bestaat') return [];
+  const inhoud = lijstCache.get(padSleutel([klant.naam]));
+  return inhoud ? [...inhoud.values()].filter(e => e.soort === 'map' && !/^\d{5}$/.test(e.naam)).map(e => e.naam).sort(natuurlijk) : [];
+}
+function koppelSuggesties(invoerId, lijstId, bron, volgende) {
+  const inp = $(invoerId), ul = $(lijstId);
+  let items = [], actief = -1;
+  function toon() {
+    const alle = bron();
+    const q = zoekvorm(inp.value.trim());
+    if (!alle.length || inp.disabled) return sluit();
+    const treffers = q ? alle.filter(n => zoekvorm(n).includes(q)) : alle.slice();
+    treffers.sort((a, b) => (Number(zoekvorm(b).startsWith(q)) - Number(zoekvorm(a).startsWith(q))) || natuurlijk(a, b));
+    if (treffers.length === 1 && zoekvorm(treffers[0]) === q) return sluit();
+    items = treffers.slice(0, 8);
+    if (!items.length) return sluit();
+    if (actief >= items.length) actief = -1;
+    ul.innerHTML = items.map((n, i) => `<li role="option" id="${lijstId}-${i}" data-i="${i}" aria-selected="${i === actief}"${i === actief ? ' class="actief"' : ''}>${icoonMap(16)}<span>${markeer(n, inp.value.trim())}</span></li>`).join('')
+      + (treffers.length > items.length ? `<li class="meer" aria-disabled="true">en nog ${getal(treffers.length - items.length)}; typ verder om te zoeken</li>` : '');
+    ul.hidden = false;
+    inp.setAttribute('aria-expanded', 'true');
+    if (actief >= 0) inp.setAttribute('aria-activedescendant', `${lijstId}-${actief}`); else inp.removeAttribute('aria-activedescendant');
+  }
+  function sluit() { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); actief = -1; }
+  function kies(i) { inp.value = items[i]; gekozen = true; sluit(); vernieuw(true); }
+  // Opnieuw tonen zodra de schijf gelezen is (bij snel typen was de lijst nog leeg); niet direct na een keuze
+  function ververs() { if (document.activeElement === inp && !gekozen) toon(); }
+  let gekozen = false;
+  inp.addEventListener('focus', toon);
+  inp.addEventListener('input', () => { actief = -1; gekozen = false; toon(); vernieuw(); });
+  inp.addEventListener('blur', () => setTimeout(sluit, 120));
+  inp.addEventListener('keydown', e => {
+    const open = !ul.hidden;
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { toon(); return; } actief = Math.min(items.length - 1, actief + 1); toon(); }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); actief = Math.max(-1, actief - 1); toon(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (open && actief >= 0) kies(actief); else { sluit(); volgende(); } }
+    else if (e.key === 'Escape' && open) { e.preventDefault(); sluit(); }
+  });
+  ul.addEventListener('mousedown', e => { e.preventDefault(); const li = e.target.closest('li[data-i]'); if (li) kies(Number(li.dataset.i)); });
+  return { toon, sluit, ververs };
+}
+const zoeklijsten = [];
+function markeer(naam, q) {
+  if (!q) return esc(naam);
+  const i = klein(naam).indexOf(klein(q));
+  if (i < 0) return esc(naam);
+  return `${esc(naam.slice(0, i))}<mark>${esc(naam.slice(i, i + q.length))}</mark>${esc(naam.slice(i + q.length))}`;
+}
+
+/* ---------- Mappen aanmaken ---------- */
+function voortgang(gedaan, totaal) {
+  const balk = $('voortgang');
+  if (gedaan == null) { balk.hidden = true; return; }
+  balk.hidden = false;
+  balk.firstElementChild.style.width = `${totaal ? Math.round(gedaan / totaal * 100) : 0}%`;
+  $('actieTitel').textContent = `Bezig… ${getal(gedaan)} van ${getal(totaal)}`;
+  $('actieSub').textContent = 'Laat dit venster open tot het klaar is.';
+}
+function zetBezig(aan) {
+  staat.bezig = aan;
+  document.body.classList.toggle('bezig', aan);
+  pasToegangToe();
+  tekenSchijf();
+  if (aan) { $('knopStart').disabled = true; $('knopPs').disabled = true; }
+}
+async function bestaatAl(dir, naam) {
+  try { await dir.getFileHandle(naam); return true; }
+  catch (e) { if (e.name === 'NotFoundError') return false; if (e.name === 'TypeMismatchError') return true; throw e; }
+}
+async function maakAan() {
+  const wm = staat.werkmap;
+  if (staat.bezig || !wm?.verbonden) return;
+  try {
+    let toestemming = await wm.handle.queryPermission({ mode: 'readwrite' });
+    if (toestemming !== 'granted') toestemming = await wm.handle.requestPermission({ mode: 'readwrite' });
+    if (toestemming !== 'granted') { toonResultaat({ soort: 'fout', titel: 'Geen toestemming', tekst: 'De browser mag niet in de werkmap schrijven. Klik nog eens en kies Toestaan.' }); return; }
+  } catch (e) { toonResultaat({ soort: 'fout', titel: 'Geen toegang tot de werkmap', tekst: foutTekst(e) }); return; }
+  zetBezig(true);
+  $('resultaat').hidden = true;
+  lijstCache.clear();
+  await vernieuwNu();   // vlak voor het maken nog één keer vers controleren wat er al staat
+  const plan = staat.plan, t = staat.totaal;
+  if (!plan || !staat.compleet || formulierFout(staat.formulier) || staat.controleFout || !(t.mappen + t.bestanden)) { zetBezig(false); tekenActie(); return; }
+  const totaal = t.mappen + t.bestanden, log = [], fouten = [];
+  let gedaan = 0;
+  const stap = (n = 1) => { gedaan += n; voortgang(gedaan, totaal); };
+  voortgang(0, totaal);
+  async function verwerk(knoop, dir, pad) {
+    for (const kind of knoop.kinderen) {
+      if (kind.status !== 'nieuw' && kind.status !== 'bestaat') continue;
+      const kindPad = [...pad, kind.naam];
+      if (kind.soort === 'map') {
+        let sub;
+        try {
+          if (kind.status === 'nieuw') { sub = await dir.getDirectoryHandle(kind.naam, { create: true }); log.push({ soort: 'map', pad: kindPad }); stap(); }
+          else sub = await dir.getDirectoryHandle(kind.naam);
+        } catch (e) {
+          fouten.push(`${kindPad.join('\\')}: ${foutTekst(e)}`);
+          stap((kind.status === 'nieuw' ? 1 : 0) + telNieuw(kind));
+          continue;
+        }
+        await verwerk(kind, sub, kindPad);
+      } else if (kind.status === 'nieuw') {
+        try {
+          if (!(await bestaatAl(dir, kind.naam))) {      // nooit overschrijven
+            const bestand = await kind.bron.getFile();
+            const fh = await dir.getFileHandle(kind.naam, { create: true });
+            const schrijver = await fh.createWritable();
+            try { await schrijver.write(bestand); await schrijver.close(); }
+            catch (e) { try { await schrijver.abort(); } catch {} try { await dir.removeEntry(kind.naam); } catch {} throw e; }
+            const na = await fh.getFile();
+            log.push({ soort: 'bestand', pad: kindPad, grootte: na.size, gewijzigd: na.lastModified });
+          }
+        } catch (e) { fouten.push(`${kindPad.join('\\')}: ${foutTekst(e)}`); }
+        stap();
+      }
+    }
+  }
+  try { await verwerk(plan, wm.handle, []); }
+  catch (e) { fouten.push(foutTekst(e)); }
+  const hoofd = hoofdPad(plan);
+  staat.laatsteRun = log.length ? { log } : null;
+  staat.klaarVoor = log.length ? formulierSleutel(staat.formulier) : null;
+  lijstCache.clear();
+  try { await leesWerkmap(); } catch {}
+  voortgang(null);
+  zetBezig(false);
+  await vernieuwNu();
+  const nMap = log.filter(x => x.soort === 'map').length, nBest = log.length - nMap;
+  const wat = `${meervoud(nMap, 'map', 'mappen')}${nBest ? ` en ${meervoud(nBest, 'bestand', 'bestanden')}` : ''}`;
+  toonResultaat({
+    soort: fouten.length ? (log.length ? 'let' : 'fout') : 'goed',
+    titel: fouten.length ? (log.length ? `Deels gelukt: ${wat} aangemaakt` : 'Er is niets aangemaakt') : `Klaar: ${wat} aangemaakt`,
+    tekst: volledigPad(hoofd), fouten, pad: hoofd, ongedaan: log.length > 0,
+  });
+}
+function toonResultaat(r) {
+  const el = $('resultaat');
+  const kopIcoon = r.soort === 'goed' ? ICOON.vinkGroot : r.soort === 'let' ? ICOON.let : ICOON.fout;
+  el.innerHTML = `<div class="res-kop"><span class="res-icoon ${r.soort}">${kopIcoon}</span><div class="res-tekst"><b>${esc(r.titel)}</b><span>${esc(r.tekst || '')}</span></div></div>`
+    + (r.fouten?.length ? `<ul class="res-fouten">${r.fouten.slice(0, 30).map(f => `<li>${esc(f)}</li>`).join('')}${r.fouten.length > 30 ? `<li>en nog ${r.fouten.length - 30}…</li>` : ''}</ul>` : '')
+    + `<div class="res-knoppen">${r.pad ? '<button type="button" class="knop knop-wit knop-s" data-actie="kopieer">Pad kopiëren</button>' : ''}${r.ongedaan ? '<button type="button" class="knop knop-rood knop-s" data-actie="ongedaan">Ongedaan maken</button>' : ''}${r.pad ? '<button type="button" class="knop knop-navy knop-s" data-actie="nieuw">Nieuwe opdracht</button>' : ''}<button type="button" class="knop knop-tekst knop-s" data-actie="sluit">Sluiten</button></div>`;
+  el.dataset.pad = r.pad ? volledigPad(r.pad) : '';
+  el.hidden = false;
+  // Op een smal scherm staat het resultaat ver boven de knop: er naartoe scrollen, anders zie je het niet
+  if (window.matchMedia('(max-width:1099px)').matches) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- Ongedaan maken (alleen wat net is gemaakt, en alleen als het onveranderd en leeg is) ---------- */
+async function mapOpPad(pad) { let d = staat.werkmap.handle; for (const naam of pad) d = await d.getDirectoryHandle(naam); return d; }
+let ongedaanKlik = 0;
+async function klikOngedaan(knop) {
+  if (!staat.laatsteRun || staat.bezig) return;
+  if (Date.now() - ongedaanKlik > 4000) {
+    ongedaanKlik = Date.now();
+    knop.textContent = 'Zeker weten? Klik nog eens';
+    setTimeout(() => { if (knop.isConnected && Date.now() - ongedaanKlik >= 4000) knop.textContent = 'Ongedaan maken'; }, 4100);
+    return;
+  }
+  ongedaanKlik = 0;
+  await maakOngedaan();
+}
+async function maakOngedaan() {
+  const run = staat.laatsteRun;
+  if (!run || staat.bezig) return;
+  zetBezig(true);
+  const items = [...run.log].reverse();
+  let weg = 0, gedaan = 0;
+  const blijft = [];
+  voortgang(0, items.length);
+  for (const item of items) {
+    const naam = item.pad[item.pad.length - 1];
+    try {
+      const dir = await mapOpPad(item.pad.slice(0, -1));
+      if (item.soort === 'bestand') {
+        const f = await (await dir.getFileHandle(naam)).getFile();
+        if (f.size !== item.grootte || f.lastModified !== item.gewijzigd) blijft.push(item.pad.join('\\') + ' (intussen gewijzigd)');
+        else { await dir.removeEntry(naam); weg++; }
+      } else { await dir.removeEntry(naam); weg++; }   // lukt alleen als de map leeg is
+    } catch (e) {
+      if (e.name === 'NotFoundError') weg++;
+      else blijft.push(`${item.pad.join('\\')} (${foutTekst(e)})`);
+    }
+    voortgang(++gedaan, items.length);
+  }
+  staat.laatsteRun = null;
+  staat.klaarVoor = null;
+  lijstCache.clear();
+  try { await leesWerkmap(); } catch {}
+  voortgang(null);
+  zetBezig(false);
+  await vernieuwNu();
+  toonResultaat({
+    soort: blijft.length ? 'let' : 'goed',
+    titel: blijft.length ? `Grotendeels teruggedraaid: ${meervoud(weg, 'onderdeel', 'onderdelen')} weggehaald` : `Teruggedraaid: ${meervoud(weg, 'onderdeel', 'onderdelen')} weggehaald`,
+    tekst: blijft.length ? 'Deze bleven staan, omdat ze intussen gewijzigd of niet leeg zijn:' : 'Alles staat weer zoals het was.',
+    fouten: blijft,
+  });
+}
+
+/* ---------- PowerShell-script ---------- */
+function psTekst() {
+  const f = staat.formulier, plan = staat.plan;
+  // PowerShell ziet ook de 'slimme' apostroffen (‘ ’ ‚ ‛, bijv. uit Word) als aanhalingsteken: die ook verdubbelen
+  const q = s => `'${String(s).replace(/['‘’‚‛]/g, '$&$&')}'`;
+  const wm = basisPad('werkmap'), sp = basisPad('sjabloon');
+  const sj = staat.sjabloon;
+  const namen = { object: sj?.namen?.object || 'enkel object', portefeuille: sj?.namen?.portefeuille || 'portefeuille', dossier: sj?.namen?.dossier || 'Dossiernummer' };
+  const klant = plan?.kinderen[0];
+  const pf = klant?.kinderen.find(k => k.rol === 'portefeuille');
+  const klantNaam = klant && !klant.invullen ? klant.naam : f.klant.naam;
+  const L = [];
+  L.push(`# Mappenstructuur - gemaakt op ${new Date().toLocaleString('nl-NL')}`);
+  L.push('# Plak alles in PowerShell en druk op Enter. Bestaande mappen en bestanden blijven zoals ze zijn.');
+  L.push('');
+  L.push(`$werkmap   = ${q(wm || 'VUL HIER HET PAD VAN DE WERKMAP IN')}`);
+  L.push(`$sjablonen = ${q(sp)}`);
+  L.push('');
+  L.push('# Maak-Map geeft $true als de map er (nu) staat, en $false als dat niet lukt');
+  L.push('function Maak-Map([string]$Pad) {');
+  L.push('  if (Test-Path -LiteralPath $Pad -PathType Container) { Write-Host "Bestaat al  $Pad" -ForegroundColor DarkGray; return $true }');
+  L.push('  if (Test-Path -LiteralPath $Pad) { Write-Warning "Er staat al een bestand met deze naam, overgeslagen: $Pad"; return $false }');
+  L.push('  try { [void][IO.Directory]::CreateDirectory($Pad); Write-Host "Nieuw       $Pad" -ForegroundColor Green; return $true }');
+  L.push('  catch { Write-Warning "Map maken lukte niet: $Pad ($($_.Exception.Message))"; return $false }');
+  L.push('}');
+  L.push("function Kopieer-Sjabloon([string]$Bron, [string]$Doel, [string]$Overslaan = '') {");
+  L.push('  if (-not $sjablonen) { return }');
+  L.push('  if (-not (Test-Path -LiteralPath $Bron -PathType Container)) { Write-Warning "Sjabloon niet gevonden: $Bron"; return }');
+  L.push('  foreach ($item in Get-ChildItem -LiteralPath $Bron -Force) {');
+  L.push("    if ($item.Name -eq $Overslaan -or ($item.Name -in @('desktop.ini', 'Thumbs.db')) -or $item.Name -like '~$*') { continue }");
+  L.push('    $nieuw = Join-Path $Doel $item.Name');
+  L.push('    if ($item.PSIsContainer) { if (Maak-Map $nieuw) { Kopieer-Sjabloon $item.FullName $nieuw } }');
+  L.push('    elseif (Test-Path -LiteralPath $nieuw) { Write-Host "Bestaat al  $nieuw" -ForegroundColor DarkGray }');
+  L.push('    else {');
+  L.push('      try { [IO.File]::Copy($item.FullName, $nieuw); Write-Host "Nieuw       $nieuw" -ForegroundColor Green }');
+  L.push('      catch { Write-Warning "Kopieren lukte niet: $nieuw ($($_.Exception.Message))" }');
+  L.push('    }');
+  L.push('  }');
+  L.push('}');
+  L.push('');
+  L.push('& {');
+  L.push('  if (-not (Test-Path -LiteralPath $werkmap -PathType Container)) { Write-Warning "De werkmap bestaat niet: $werkmap"; return }');
+  L.push(`  $opdrachtgever = Join-Path $werkmap ${q(klantNaam)}`);
+  L.push('  if (-not (Maak-Map $opdrachtgever)) { return }');
+  const metObject = !sj?.verbonden || !!sj.object, metPf = !sj?.verbonden || !!sj.portefeuille, metDossier = !sj?.verbonden || !!sj.dossier;
+  if (staat.soort === 'object') {
+    L.push(`  $dossier = Join-Path $opdrachtgever ${q(f.nummers.nummers[0])}`);
+    L.push(`  if (Maak-Map $dossier) {${metObject ? ` Kopieer-Sjabloon (Join-Path $sjablonen ${q(namen.object)}) $dossier ` : ' '}}`);
+  } else {
+    const pfNaam = pf && !pf.invullen ? pf.naam : f.portefeuille.naam;
+    L.push(`  $portefeuille = Join-Path $opdrachtgever ${q(pfNaam)}`);
+    L.push('  if (-not (Maak-Map $portefeuille)) { return }');
+    if (metPf) L.push(`  Kopieer-Sjabloon (Join-Path $sjablonen ${q(namen.portefeuille)}) $portefeuille ${q(namen.dossier)}`);
+    const nrs = f.nummers.nummers.map(q);
+    const regels = [];
+    for (let i = 0; i < nrs.length; i += 10) regels.push(nrs.slice(i, i + 10).join(', '));
+    L.push(`  $nummers = @(${regels.join(',\n    ')})`);
+    L.push('  foreach ($nummer in $nummers) {');
+    L.push('    $dossier = Join-Path $portefeuille $nummer');
+    L.push(`    if (Maak-Map $dossier) {${metDossier ? ` Kopieer-Sjabloon (Join-Path $sjablonen ${q(`${namen.portefeuille}\\${namen.dossier}`)}) $dossier ` : ' '}}`);
+    L.push('  }');
+  }
+  L.push('  Write-Host ""');
+  L.push('  Write-Host "Klaar." -ForegroundColor Green');
+  L.push('}');
+  return L.join('\n') + '\n';
+}
+function tekenPs() {
+  $('psCode').textContent = psTekst();
+  const w = [];
+  if (!basisPad('werkmap')) w.push(['fout', 'Vul het pad van de werkmap in. Zonder dat pad weet PowerShell niet waar de mappen moeten komen.']);
+  if (!basisPad('sjabloon')) w.push(['info', 'Zonder pad van de sjabloonmap maakt het script alleen de hoofdmappen, zonder de standaard submappen.']);
+  $('psWaarschuwing').innerHTML = w.map(([soort, tekst]) => `<div class="blok ${soort}">${ICOON[soort]}<div>${esc(tekst)}</div></div>`).join('');
+  $('knopPsKopieer').disabled = $('knopPsDownload').disabled = !basisPad('werkmap');
+}
+function openPs() {
+  $('dlgPadWerkmap').value = instellingen.padWerkmap;
+  $('dlgPadSjabloon').value = instellingen.padSjabloon;
+  tekenPs();
+  $('dlgPs').showModal();
+}
+async function kopieer(tekst, binnen = document.body) {
+  try {
+    // Met een tijdslimiet: blijft het klembord hangen, dan de oude manier
+    await Promise.race([navigator.clipboard.writeText(tekst), new Promise((_, mis) => setTimeout(() => mis(new Error('te traag')), 1500))]);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = tekst; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    binnen.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+}
+function bevestigKnop(knop, tekst) {
+  const oud = knop.innerHTML;
+  knop.innerHTML = `${ICOON.vink}${esc(tekst)}`;
+  setTimeout(() => { if (knop.isConnected) knop.innerHTML = oud; }, 1800);
+}
+function downloadPs() {
+  const tekst = '\uFEFF' + psTekst().replace(/\n/g, '\r\n');   // BOM, zodat Windows PowerShell de tekens goed leest
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tekst], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'mappenstructuur.ps1';
+  $('dlgPs').appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- Nieuwe opdracht ---------- */
+function nieuweOpdracht() {
+  staat.soort = null;
+  for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal']) $(id).value = '';
+  vk.pad = []; vk.terug = []; vk.open = new Set(['']); vk.volg = true;
+  $('resultaat').hidden = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  vernieuw(true);
+}
+
+/* ---------- Gebeurtenissen ---------- */
+function koppelGebeurtenissen() {
+  document.querySelectorAll('.keuze').forEach(b => b.addEventListener('click', () => {
+    if (staat.bezig) return;
+    const nieuw = staat.soort !== b.dataset.soort;
+    staat.soort = b.dataset.soort;
+    if (nieuw) { vk.pad = []; vk.terug = []; vk.volg = true; }
+    vernieuwNu().then(() => { if (nieuw && !$('invKlant').value.trim()) $('invKlant').focus(); });
+  }));
+  const volgendeNaKlant = () => (staat.soort === 'portefeuille' ? $('invPortefeuille') : $('invNummer')).focus();
+  const volgendeNaPortefeuille = () => (staat.wijze === 'reeks' ? $('invStart') : $('invLijst')).focus();
+  zoeklijsten.push(koppelSuggesties('invKlant', 'lijstKlant', () => staat.werkmap?.verbonden ? staat.werkmap.klanten : [], volgendeNaKlant));
+  zoeklijsten.push(koppelSuggesties('invPortefeuille', 'lijstPortefeuille', portefeuilleNamen, volgendeNaPortefeuille));
+  for (const id of ['invNummer', 'invStart']) $(id).addEventListener('input', e => {
+    const el = e.target, schoon = el.value.replace(/\D/g, '').slice(0, 5);
+    if (schoon !== el.value) el.value = schoon;
+    vernieuw();
+  });
+  $('invAantal').addEventListener('input', () => vernieuw());
+  // Plakken uit de dossierexport: haal alleen de dossiernummers eruit
+  $('invLijst').addEventListener('paste', e => {
+    const nummers = nummersUitTabel(e.clipboardData?.getData('text') || '');
+    if (!nummers?.length) return;
+    e.preventDefault();
+    const el = e.target, voor = el.value.slice(0, el.selectionStart).trimEnd();
+    el.setRangeText((voor ? ', ' : '') + nummers.join(', ') + ', ', el.selectionStart, el.selectionEnd, 'end');
+    vernieuw();
+  });
+  $('invNummer').addEventListener('paste', e => {
+    const nummers = nummersUitTabel(e.clipboardData?.getData('text') || '');
+    if (!nummers?.length) return;
+    e.preventDefault();
+    e.target.value = nummers[0];
+    vernieuw();
+  });
+  $('invLijst').addEventListener('input', () => vernieuw());
+  $('invLijst').addEventListener('blur', () => vernieuw(true));
+  $('segWijze').addEventListener('click', e => {
+    const b = e.target.closest('button[data-wijze]');
+    if (!b || staat.bezig) return;
+    staat.wijze = instellingen.wijze = b.dataset.wijze;
+    bewaarInstellingen();
+    vernieuwNu();
+  });
+  // schijf
+  $('kaartSchijf').addEventListener('click', e => {
+    const kies = e.target.closest('[data-kies]'), verbind = e.target.closest('[data-verbind]');
+    if (kies) kiesMap(kies.dataset.kies);
+    else if (verbind) verbindAlles();
+  });
+  $('knopSchijfOpen').addEventListener('click', () => { staat.schijfOpen = true; tekenSchijf(); });
+  $('knopSchijfDicht').addEventListener('click', () => { staat.schijfOpen = false; tekenSchijf(); });
+  // Enter in het laatste veld: naar de knop Mappen aanmaken (nog een keer Enter = maken)
+  const naarStart = () => vernieuwNu().then(() => { if (!$('knopStart').disabled) $('knopStart').focus(); });
+  $('invNummer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); naarStart(); } });
+  $('invStart').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('invAantal').focus(); } });
+  $('invAantal').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); naarStart(); } });
+  $('invLijst').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); naarStart(); } });
+  for (const [id, sleutel] of [['padWerkmap', 'padWerkmap'], ['padSjabloon', 'padSjabloon'], ['dlgPadWerkmap', 'padWerkmap'], ['dlgPadSjabloon', 'padSjabloon']]) {
+    $(id).addEventListener('input', e => {
+      instellingen[sleutel] = e.target.value;
+      bewaarInstellingen();
+      if (id.startsWith('dlg')) { $(sleutel).value = e.target.value; tekenPs(); }
+      tekenSchijf();
+      vernieuw();
+    });
+  }
+  // verkenner
+  $('verkenner').addEventListener('click', e => {
+    const wissel = e.target.closest('[data-wissel]');
+    if (wissel) {
+      const sleutel = padSleutel(vk.paden[Number(wissel.dataset.wissel)]);
+      if (vk.open.has(sleutel)) vk.open.delete(sleutel); else vk.open.add(sleutel);
+      tekenVerkenner();
+      return;
+    }
+    const ga = e.target.closest('[data-ga]');
+    if (ga) gaNaar(vk.paden[Number(ga.dataset.ga)]);
+  });
+  $('vkTerug').addEventListener('click', () => {
+    while (vk.terug.length) { const p = vk.terug.pop(); if (knoopOp(p)) { gaNaar(p, false); return; } }
+    tekenVerkenner();
+  });
+  $('vkOmhoog').addEventListener('click', () => { if (vk.pad.length) gaNaar(vk.pad.slice(0, -1)); });
+  $('vkVervers').addEventListener('click', verversAlles);
+  // actie
+  $('knopStart').addEventListener('click', maakAan);
+  $('knopPs').addEventListener('click', openPs);
+  $('resultaat').addEventListener('click', async e => {
+    const b = e.target.closest('[data-actie]');
+    if (!b) return;
+    const actie = b.dataset.actie;
+    if (actie === 'kopieer') { if (await kopieer($('resultaat').dataset.pad)) bevestigKnop(b, 'Gekopieerd'); }
+    else if (actie === 'ongedaan') klikOngedaan(b);
+    else if (actie === 'nieuw') nieuweOpdracht();
+    else if (actie === 'sluit') $('resultaat').hidden = true;
+  });
+  // PowerShell-venster
+  $('knopPsSluit').addEventListener('click', () => $('dlgPs').close());
+  $('dlgPs').addEventListener('click', e => { if (e.target === $('dlgPs')) $('dlgPs').close(); });
+  $('knopPsKopieer').addEventListener('click', async e => { const b = e.currentTarget; if (await kopieer(psTekst(), $('dlgPs'))) bevestigKnop(b, 'Gekopieerd'); });
+  $('knopPsDownload').addEventListener('click', downloadPs);
+  // terug in het venster: opnieuw kijken wat er op de schijf staat
+  let laatsteBlik = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || staat.bezig || Date.now() - laatsteBlik < 5000) return;
+    laatsteBlik = Date.now();
+    if (staat.werkmap?.verbonden) verversAlles();
+  });
+  window.addEventListener('beforeunload', e => { if (staat.bezig) { e.preventDefault(); e.returnValue = ''; } });
+}
+
+/* ---------- Start ---------- */
+function start() {
+  $('logo').innerHTML = logoSvg();
+  const fav = document.createElement('link');
+  fav.rel = 'icon'; fav.type = 'image/svg+xml';
+  fav.href = 'data:image/svg+xml,' + encodeURIComponent(logoSvg());
+  document.head.appendChild(fav);
+  document.querySelectorAll('[data-icoon]').forEach(el => { el.insertAdjacentHTML('afterbegin', ICOON[el.dataset.icoon] || ''); });
+  $('padWerkmap').value = instellingen.padWerkmap;
+  $('padSjabloon').value = instellingen.padSjabloon;
+  koppelGebeurtenissen();
+  tekenSchijf();
+  vernieuwNu();
+  herstelKoppelingen();
+}
+start();
+
+// Toegang voor automatische tests
+window.mappenstructuur = { staat, koppel, vernieuwNu, psTekst, leesNummers, instellingen, lijstCache };
+</script>
+</body>
+</html>

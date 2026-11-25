@@ -1,0 +1,18 @@
+# Lokale testmappen en voorbeeldmateriaal (bevat klantnamen en interne Savills-documenten)
+test-schijf/
+voorbeelden/
+
+# Instellingen van Claude Code op deze computer
+.claude/settings.local.json
+
+# Systeem- en editorbestanden
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+~$*
+.vscode/
+.idea/
+
+# Netlify
+.netlify/
