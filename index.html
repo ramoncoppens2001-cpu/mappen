@@ -90,6 +90,7 @@ b{font-weight:650}
 .verbinding{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 6px 0 12px;border:0;border-radius:980px;background:var(--lijn-licht);font-size:12.5px;font-weight:500;color:var(--zacht);white-space:nowrap;min-width:0;max-width:60%}
 .verbinding:hover:not(:disabled){background:var(--lijn);color:var(--navy)}
 .verbinding .verbinding-tekst{overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px}
+.verbinding .vt-kort{display:none;font-weight:700;color:var(--navy)}
 .verbinding i{width:8px;height:8px;border-radius:50%;background:var(--stip-uit);flex:none}
 .verbinding.aan i{background:var(--stip-aan)}
 .verbinding.half i{background:var(--stip-half)}
@@ -225,6 +226,14 @@ textarea.inp{padding:10px 12px;min-height:88px;resize:vertical;line-height:1.55;
 .welkom{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--straal-m);background:var(--info-bg);font-size:13.5px}
 .welkom ol{padding-left:20px;display:flex;flex-direction:column;gap:2px}
 details.paden{border-top:1px solid var(--lijn);padding-top:12px}
+.jaar-keuze{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:4px 0 2px}
+.jaar-select{width:auto;min-width:110px;font-family:var(--mono);font-weight:650;font-size:15px;padding-right:8px;cursor:pointer}
+.jaar-info{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.jaar-info>span{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;color:var(--zacht);overflow-wrap:anywhere}
+.jaar-info>span svg{flex:none;margin-top:1px}
+.jaar-info .ok{color:var(--goed)}
+.jaar-info .mis{color:var(--fout)}
+.ps-pad{display:flex;align-items:center;min-height:var(--veld-h)}
 details.paden summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--zacht);list-style:none;display:flex;align-items:flex-start;gap:6px}
 details.paden summary>span:first-child{display:inline-flex;margin-top:2px}
 details.paden summary::-webkit-details-marker{display:none}
@@ -336,6 +345,8 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
   .paginakop h1{font-size:21px}
   .verbinding{max-width:52%}
   .verbinding .tandwiel-tekst{display:none}
+  .verbinding .vt-lang{display:none}
+  .verbinding .vt-kort{display:inline}
   .ctl-kop{padding-left:16px}
   .ctl-lijf{padding:14px 16px 16px}
   .koppeling{flex-wrap:wrap}
@@ -487,19 +498,26 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
       <b>Welkom! Koppel eerst één keer de schijf.</b>
       <ol>
         <li>Klik hieronder op <b>Map kiezen…</b></li>
-        <li>Ga in het venster naar de map die erboven staat en klik op <b>Map selecteren</b>.</li>
+        <li>Ga in het venster naar de map die erboven staat (dus <b>niet</b> de map van het jaar) en klik op <b>Map selecteren</b>.</li>
         <li>Sta toe dat deze pagina de map mag bewerken.</li>
       </ol>
-      <span class="zacht">Daarna onthoudt deze browser het. De volgende keer verbindt de app vanzelf.</span>
+      <span class="zacht">Daarna onthoudt deze browser het. De app pakt zelf de map van het huidige jaar, ook na de jaarwisseling.</span>
     </div>
-    <div class="koppeling" id="rijWerkmap"></div>
-    <div class="koppeling" id="rijSjabloon"></div>
+    <div class="koppeling" id="rijHoofdmap"></div>
+    <div class="koppeling" id="rijJaar">
+      <span class="koppeling-icoon" data-icoon="kalender"></span>
+      <div class="koppeling-tekst">
+        <span class="kop">Jaar <span id="jaarChip"></span></span>
+        <div class="jaar-keuze"><select class="inp jaar-select" id="kiesJaar" aria-label="Jaar"></select><span class="zacht" id="jaarUitleg"></span></div>
+        <div class="jaar-info" id="jaarInfo"></div>
+      </div>
+    </div>
     <details class="paden" id="paden">
-      <summary><span data-icoon="pijl"></span><span>Paden aanpassen <span class="zacht">(bijvoorbeeld bij een nieuw jaar)</span></span></summary>
+      <summary><span data-icoon="pijl"></span><span>Paden aanpassen <span class="zacht">(alleen als de schijf anders is ingedeeld)</span></span></summary>
       <div class="paden-velden">
-        <label class="veld"><span class="label">Werkmap (met alle opdrachtgevers)</span><input class="inp" id="padWerkmap" placeholder="T:\Dossiers\2026" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadWerkmap"></span></label>
-        <label class="veld"><span class="label">Sjabloonmap (met “enkel object” en “portefeuille”)</span><input class="inp" id="padSjabloon" placeholder="T:\Dossiers\2026\01. Dossier voorbeeld" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadSjabloon"></span></label>
-        <p class="hint">Na het aanpassen van de werkmap: klik bij Werkmap op <b>Andere map…</b> en kies de nieuwe map. Staat de sjabloonmap in de werkmap, dan vindt de app hem vanzelf.</p>
+        <label class="veld"><span class="label">Hoofdmap (met een map per jaar)</span><input class="inp" id="padHoofdmap" placeholder="T:\Dossiers" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadHoofdmap"></span></label>
+        <label class="veld"><span class="label">Naam van de voorbeeldenmap (in de map van het jaar)</span><input class="inp" id="sjabloonNaam" placeholder=".voorbeelden" spellcheck="false" autocomplete="off"></label>
+        <p class="hint">Na het aanpassen van de hoofdmap: klik bij Hoofdmap op <b>Andere map…</b> en kies de nieuwe map.</p>
       </div>
     </details>
     <div class="modal-knoppen">
@@ -522,8 +540,8 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
       <li>Plak met <b>Ctrl+V</b> (of rechtermuisklik) en druk op <b>Enter</b>.</li>
     </ol>
     <div class="rij2 mobiel-onder">
-      <label class="veld"><span class="label">Pad van de werkmap</span><input class="inp" id="dlgPadWerkmap" placeholder="Bijv. T:\Taxaties" spellcheck="false" autocomplete="off"></label>
-      <label class="veld"><span class="label">Pad van de sjabloonmap</span><input class="inp" id="dlgPadSjabloon" placeholder="Bijv. T:\Sjablonen\Mappenstructuur" spellcheck="false" autocomplete="off"></label>
+      <label class="veld"><span class="label">Hoofdmap</span><input class="inp" id="dlgPadHoofdmap" placeholder="T:\Dossiers" spellcheck="false" autocomplete="off"></label>
+      <div class="veld"><span class="label">Mappen komen in</span><span class="pad ps-pad" id="dlgWerkmapPad"></span></div>
     </div>
     <div id="psWaarschuwing"></div>
     <pre class="code" id="psCode"></pre>
@@ -581,6 +599,8 @@ const ICOON = {
   fout: svg('<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>', 18, 2),
   goed: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>', 18, 2),
   vinkGroot: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18, 2.6),
+  kruis: svg('<path d="M17 7 7 17M7 7l10 10"/>', 14, 2.6),
+  kalender: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', 18, 1.8),
   tandwiel: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 15, 1.9),
   map: icoonMap(16),
   mapGroot: icoonMap(46),
@@ -595,10 +615,14 @@ const extensie = naam => { const i = naam.lastIndexOf('.'); return i > 0 ? naam.
 
 /* ---------- Instellingen (alleen in deze browser) ---------- */
 const INSTELLINGEN_SLEUTEL = 'mappenstructuur.instellingen';
-// Waar de mappen standaard staan. Bij een nieuw jaar pas je dit aan in Instellingen › Paden aanpassen.
-const STANDAARD_PADEN = { padWerkmap: 'T:\\Dossiers\\2026', padSjabloon: 'T:\\Dossiers\\2026\\01. Dossier voorbeeld' };
-const instellingen = Object.assign({ padWerkmap: '', padSjabloon: '', wijze: 'lijst', sjabloonRelatief: null }, leesOpgeslagen());
-for (const sleutel of ['padWerkmap', 'padSjabloon']) if (!String(instellingen[sleutel] || '').trim()) instellingen[sleutel] = STANDAARD_PADEN[sleutel];
+// Opbouw van de schijf: hoofdmap\<jaar>\<opdrachtgevers>, met de voorbeelden in hoofdmap\<jaar>\.voorbeelden.
+// Je kiest één keer de hoofdmap; het jaar neemt de app zelf (in Instellingen tijdelijk een ander jaar).
+const STANDAARD = { padHoofdmap: 'T:\\Dossiers', sjabloonNaam: '.voorbeelden' };
+const HUIDIG_JAAR = String(new Date().getFullYear());
+const RE_JAAR = /^\d{4}$/;
+const instellingen = Object.assign({ padHoofdmap: '', sjabloonNaam: '', wijze: 'lijst' }, leesOpgeslagen());
+for (const sleutel of ['padHoofdmap', 'sjabloonNaam']) if (!String(instellingen[sleutel] || '').trim()) instellingen[sleutel] = STANDAARD[sleutel];
+for (const oud of ['padWerkmap', 'padSjabloon', 'sjabloonRelatief']) delete instellingen[oud];   // van de vorige versie
 function leesOpgeslagen() { try { return JSON.parse(localStorage.getItem(INSTELLINGEN_SLEUTEL) || '{}') || {}; } catch { return {}; } }
 function bewaarInstellingen() { try { localStorage.setItem(INSTELLINGEN_SLEUTEL, JSON.stringify(instellingen)); } catch {} }
 
@@ -638,8 +662,10 @@ async function vergeetMap(sleutel) {
 const staat = {
   soort: null,                                        // 'object' of 'portefeuille'
   wijze: instellingen.wijze === 'reeks' ? 'reeks' : 'lijst',
-  werkmap: null,                                      // { handle, naam, verbonden, mappen, fout }
-  sjabloon: null,                                     // { handle, naam, verbonden, bron: 'werkmap'|'eigen', rel, object, portefeuille, dossier, namen, fout }
+  hoofdmap: null,                                     // { handle, naam, verbonden, jaren, fout } — de gekozen map, bijv. T:\Dossiers
+  jaar: HUIDIG_JAAR,                                  // bewust niet onthouden: na herladen weer het huidige jaar
+  werkmap: null,                                      // map van het jaar: { handle, naam, verbonden, mappen, fout, ontbreekt }
+  sjabloon: null,                                     // voorbeeldenmap in het jaar: { handle, naam, verbonden, rel, object, portefeuille, dossier, namen, fout }
   formulier: null, plan: null, totaal: null, compleet: false,
   bezig: false, generatie: 0, laatsteRun: null, controleFout: '', klaarVoor: null,
   hersteld: false,                                    // opgeslagen koppelingen zijn opgehaald
@@ -650,7 +676,6 @@ const RE_OBJECT = /^(enkel|los)\s*object(en)?$/i;
 const RE_PORTEFEUILLE = /^(portefeuille|portfolio)s?$/i;
 const RE_DOSSIER = /^dossier\s*(nummer|nr\.?)$/i;
 
-const modus = wat => wat === 'werkmap' ? 'readwrite' : 'read';
 const verborgen = naam => /^[.~$]/.test(naam) || /^(desktop\.ini|thumbs\.db|system volume information)$/i.test(naam);
 const padSleutel = pad => pad.map(klein).join('\\');
 function foutTekst(e) {
@@ -664,52 +689,48 @@ function netPad(waarde) {
   if (/^[a-z]:$/i.test(p)) p += '\\';
   return p;
 }
-const basisPad = (wat = 'werkmap') => netPad(wat === 'werkmap' ? instellingen.padWerkmap : instellingen.padSjabloon);
+// basisPad('hoofdmap') = T:\Dossiers · basisPad('werkmap') = T:\Dossiers\2026 · basisPad('sjabloon') = T:\Dossiers\2026\.voorbeelden
+function basisPad(wat = 'werkmap') {
+  const hoofd = netPad(instellingen.padHoofdmap);
+  if (wat === 'hoofdmap') return hoofd;
+  const werk = hoofd ? `${hoofd.replace(/\\$/, '')}\\${staat.jaar}` : '';
+  if (wat === 'werkmap') return werk;
+  const naam = staat.sjabloon?.rel?.join('\\') || String(instellingen.sjabloonNaam || '').trim();
+  return werk && naam ? `${werk}\\${naam}` : '';
+}
 const laatsteDeel = pad => pad.split(/[\\/]/).filter(Boolean).pop() || '';
 function werkmapWeergave(lang) {
   const pad = basisPad();
-  const naam = staat.werkmap?.naam && !/^[\\/]?$/.test(staat.werkmap.naam) ? staat.werkmap.naam : '';
-  if (lang) return pad || naam || 'Werkmap';
-  return naam || (pad ? laatsteDeel(pad) || pad : 'Werkmap');
+  if (lang) return pad || staat.jaar;
+  return staat.jaar;
 }
 function volledigPad(pad) {
   const basis = (basisPad() || werkmapWeergave(false)).replace(/\\$/, '');
   return [basis, ...pad].join('\\');
 }
-// Klopt de gekozen map met het pad uit de instellingen? (De browser laat het echte pad niet zien, alleen de naam.)
-function padWaarschuwing(wat) {
-  const s = staat[wat], pad = basisPad(wat);
+// Klopt de gekozen hoofdmap met het pad uit de instellingen? (De browser laat het echte pad niet zien, alleen de naam.)
+function padWaarschuwing() {
+  const s = staat.hoofdmap, pad = basisPad('hoofdmap');
   if (!s?.handle || !pad || /^[a-z]:\\$/i.test(pad) || /^\\\\[^\\]+\\[^\\]+$/.test(pad) || /^[\\/]?$/.test(s.naam)) return '';
+  if (RE_JAAR.test(s.naam)) return `Je hebt de map van het jaar (${s.naam}) gekozen. Kies de map erboven: ${pad}.`;
   return klein(laatsteDeel(pad)) === klein(s.naam) ? '' : `De gekozen map heet “${s.naam}”, maar volgens de instellingen hoort het ${pad} te zijn.`;
 }
-// Staat de sjabloonmap volgens de paden ín de werkmap? Dan de mapnamen ertussen, bijv. ['01. Dossier voorbeeld']
-function sjabloonPadInWerkmap() {
-  const w = basisPad('werkmap').replace(/\\$/, ''), s = basisPad('sjabloon');
-  if (!w || !s || !klein(s).startsWith(klein(w) + '\\')) return null;
-  const rest = s.slice(w.length + 1).split(/[\\/]/).filter(Boolean);
-  return rest.length ? rest : null;
-}
-// Pad aanpassen; schuift de sjabloonmap mee als die in de werkmap staat (bijv. 2026 → 2027)
 function zetPad(sleutel, waarde) {
-  if (sleutel === 'padWerkmap') {
-    const oud = basisPad('werkmap').replace(/\\$/, ''), sj = basisPad('sjabloon');
-    if (oud && klein(sj).startsWith(klein(oud) + '\\')) instellingen.padSjabloon = netPad(waarde).replace(/\\$/, '') + sj.slice(oud.length);
-  }
   instellingen[sleutel] = waarde;
   bewaarInstellingen();
-  zetPadVelden(sleutel);
+  zetPadVelden();
 }
-function zetPadVelden(behalve) {
-  for (const [id, sleutel] of [['padWerkmap', 'padWerkmap'], ['padSjabloon', 'padSjabloon'], ['dlgPadWerkmap', 'padWerkmap'], ['dlgPadSjabloon', 'padSjabloon']]) {
+function zetPadVelden() {
+  for (const [id, sleutel] of [['padHoofdmap', 'padHoofdmap'], ['dlgPadHoofdmap', 'padHoofdmap'], ['sjabloonNaam', 'sjabloonNaam']]) {
     if (document.activeElement !== $(id)) $(id).value = instellingen[sleutel];
   }
 }
 
-/* ---------- Mappen kiezen en verbinden ---------- */
-async function kiesMap(wat) {
+/* ---------- Hoofdmap kiezen en verbinden ---------- */
+async function kiesMap() {
   if (!KAN_SCHRIJVEN || staat.bezig) return;
-  const opties = { id: wat === 'werkmap' ? 'mappenstructuur-werkmap' : 'mappenstructuur-sjabloon', mode: modus(wat) };
-  if (staat[wat]?.handle) opties.startIn = staat[wat].handle;
+  const opties = { id: 'mappenstructuur-hoofdmap', mode: 'readwrite' };
+  if (staat.hoofdmap?.handle) opties.startIn = staat.hoofdmap.handle;
   let handle;
   try { handle = await window.showDirectoryPicker(opties); }
   catch (e) {
@@ -717,46 +738,56 @@ async function kiesMap(wat) {
     if (opties.startIn) {
       delete opties.startIn;
       try { handle = await window.showDirectoryPicker(opties); }
-      catch (e2) { if (e2.name !== 'AbortError') meldSchijfFout(wat, `Map kiezen lukte niet: ${foutTekst(e2)}. Probeer het nog eens.`); return; }
+      catch (e2) { if (e2.name !== 'AbortError') meldSchijfFout(`Map kiezen lukte niet: ${foutTekst(e2)}. Probeer het nog eens.`); return; }
     } else {
-      meldSchijfFout(wat, e.name === 'SecurityError' || /system|systeem/i.test(e.message || '') ? 'Deze map mag de browser niet openen. Kies een map dieper in de structuur.' : `Map kiezen lukte niet: ${foutTekst(e)}`);
+      meldSchijfFout(e.name === 'SecurityError' || /system|systeem/i.test(e.message || '') ? 'Deze map mag de browser niet openen. Kies een map dieper in de structuur.' : `Map kiezen lukte niet: ${foutTekst(e)}`);
       return;
     }
   }
-  if (wat === 'sjabloon' && staat.werkmap?.verbonden) {
-    // Staat de gekozen sjabloonmap in de werkmap? Dan hoeft de browser er geen aparte toestemming voor te vragen.
-    let rel = null;
-    try { rel = await staat.werkmap.handle.resolve(handle); } catch {}
-    if (rel?.length) {
-      await vergeetMap('sjabloon');
-      instellingen.sjabloonRelatief = rel;
-      instellingen.padSjabloon = [basisPad('werkmap').replace(/\\$/, ''), ...rel].join('\\');
-      bewaarInstellingen(); zetPadVelden();
-      await koppel('sjabloon', handle, { bron: 'werkmap', rel });
-      return;
-    }
-  }
-  if (wat === 'sjabloon') { instellingen.sjabloonRelatief = null; bewaarInstellingen(); }
-  await bewaarMap(wat, handle);
-  await koppel(wat, handle);
+  await bewaarMap('hoofdmap', handle);
+  for (const oud of ['werkmap', 'sjabloon']) await vergeetMap(oud);   // van de vorige versie
+  await koppel('hoofdmap', handle);
 }
-function meldSchijfFout(wat, tekst) {
-  if (staat[wat]) staat[wat].fout = tekst;
-  else staat[wat] = { handle: null, naam: '', verbonden: false, fout: tekst, mappen: [] };
+function meldSchijfFout(tekst) {
+  if (staat.hoofdmap) staat.hoofdmap.fout = tekst;
+  else staat.hoofdmap = { handle: null, naam: '', verbonden: false, fout: tekst, jaren: [] };
   tekenSchijf();
 }
-async function koppel(wat, handle, extra = {}) {
-  staat[wat] = { handle, naam: handle.name, verbonden: true, fout: '', mappen: [], ...(wat === 'sjabloon' ? { bron: 'eigen' } : {}), ...extra };
-  lijstCache.clear();
-  try {
-    if (wat === 'werkmap') await leesWerkmap();
-    else await leesSjabloon();
-  } catch (e) {
-    staat[wat].fout = `Lezen lukte niet: ${foutTekst(e)}`;
-    if (e.name === 'NotAllowedError') staat[wat].verbonden = false;
+// Hoofdmap koppelen (ook voor de automatische tests: koppel('hoofdmap', handle))
+async function koppel(wat, handle) {
+  if (wat !== 'hoofdmap') throw new Error('Alleen de hoofdmap wordt gekozen.');
+  staat.hoofdmap = { handle, naam: handle.name, verbonden: true, fout: '', jaren: [] };
+  try { await leesJaren(); }
+  catch (e) {
+    staat.hoofdmap.fout = `Lezen lukte niet: ${foutTekst(e)}`;
+    if (e.name === 'NotAllowedError') staat.hoofdmap.verbonden = false;
   }
-  // De sjabloonmap staat normaal in de werkmap: zoek hem daar zelf op
-  if (wat === 'werkmap' && staat.werkmap.verbonden && staat.sjabloon?.bron !== 'eigen') await sjabloonUitWerkmap();
+  await openJaar();
+}
+async function leesJaren() {
+  const hm = staat.hoofdmap, jaren = [];
+  for await (const [naam, h] of hm.handle.entries()) if (h.kind === 'directory' && RE_JAAR.test(naam)) jaren.push(naam);
+  hm.jaren = jaren.sort().reverse();
+}
+// Open de map van het gekozen jaar en zoek daarin de voorbeeldenmap
+async function openJaar() {
+  lijstCache.clear();
+  const hm = staat.hoofdmap;
+  staat.werkmap = null;
+  staat.sjabloon = null;
+  if (hm?.verbonden && !hm.fout && !padWaarschuwing()) {
+    let handle = null;
+    try { handle = await hm.handle.getDirectoryHandle(staat.jaar); }
+    catch (e) {
+      if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') staat.werkmap = { handle: null, naam: staat.jaar, verbonden: false, ontbreekt: true, fout: '', mappen: [] };
+      else staat.werkmap = { handle: null, naam: staat.jaar, verbonden: false, fout: `Lezen lukte niet: ${foutTekst(e)}`, mappen: [] };
+    }
+    if (handle) {
+      staat.werkmap = { handle, naam: handle.name, verbonden: true, fout: '', mappen: [] };
+      try { await leesWerkmap(); await zoekSjabloon(); }
+      catch (e) { staat.werkmap.fout = `Lezen lukte niet: ${foutTekst(e)}`; if (e.name === 'NotAllowedError') { staat.werkmap.verbonden = false; hm.verbonden = false; } }
+    }
+  }
   tekenSchijf();
   vernieuw(true);
 }
@@ -764,34 +795,29 @@ async function lijktOpSjabloon(dir) {
   for await (const [naam, h] of dir.entries()) if (h.kind === 'directory' && (RE_OBJECT.test(naam.trim()) || RE_PORTEFEUILLE.test(naam.trim()))) return true;
   return false;
 }
-async function zoekSjabloonInWerkmap() {
-  const wm = staat.werkmap;
-  if (!wm?.verbonden) return null;
-  const kandidaten = [];
-  const uitPad = sjabloonPadInWerkmap();
-  if (uitPad) kandidaten.push(uitPad);
-  if (Array.isArray(instellingen.sjabloonRelatief) && instellingen.sjabloonRelatief.length) kandidaten.push(instellingen.sjabloonRelatief);
-  for (const naam of wm.mappen) if (/voorbeeld|sjabloon|template/i.test(naam)) kandidaten.push([naam]);
-  for (const rel of kandidaten) {
+async function zoekSjabloon() {
+  const wm = staat.werkmap, kandidaten = [];
+  const naam = String(instellingen.sjabloonNaam || '').trim();
+  if (naam) kandidaten.push(naam);
+  // vangnet: een andere map met 'voorbeeld' of 'sjabloon' in de naam (ook verborgen mappen, zoals .voorbeelden)
+  for await (const [n, h] of wm.handle.entries()) if (h.kind === 'directory' && klein(n) !== klein(naam) && /voorbeeld|sjabloon|template/i.test(n)) kandidaten.push(n);
+  for (const n of kandidaten) {
     try {
-      let d = wm.handle;
-      const echt = [];
-      for (const n of rel) { d = await d.getDirectoryHandle(n); echt.push(d.name); }
-      if (await lijktOpSjabloon(d)) return { handle: d, rel: echt };
+      const d = await wm.handle.getDirectoryHandle(n);
+      if (await lijktOpSjabloon(d)) {
+        staat.sjabloon = { handle: d, naam: d.name, verbonden: true, fout: '', rel: [d.name] };
+        await leesSjabloon();
+        return;
+      }
     } catch {}
   }
-  return null;
 }
-async function sjabloonUitWerkmap() {
-  const r = await zoekSjabloonInWerkmap();
-  if (!r) { if (staat.sjabloon?.bron === 'werkmap') staat.sjabloon = null; return; }
-  staat.sjabloon = { handle: r.handle, naam: r.handle.name, verbonden: true, fout: '', bron: 'werkmap', rel: r.rel };
-  try { await leesSjabloon(); } catch (e) { staat.sjabloon.fout = `Lezen lukte niet: ${foutTekst(e)}`; }
-  instellingen.sjabloonRelatief = r.rel;
-  const wp = basisPad('werkmap');
-  if (wp && !padWaarschuwing('werkmap')) instellingen.padSjabloon = [wp.replace(/\\$/, ''), ...r.rel].join('\\');
-  bewaarInstellingen();
-  zetPadVelden();
+// Ander jaar kiezen (alleen voor deze sessie)
+async function kiesJaar(jaar) {
+  if (staat.bezig || !RE_JAAR.test(jaar) || jaar === staat.jaar) return;
+  staat.jaar = jaar;
+  staat.bevestigdeKlant = '';
+  await openJaar();
 }
 async function heeftToestemming(handle, mode) {
   try { return await handle.queryPermission({ mode }) === 'granted'; } catch { return false; }
@@ -799,43 +825,29 @@ async function heeftToestemming(handle, mode) {
 // Bij het openen: wat eerder gekozen is meteen weer gebruiken. Chrome vraagt na een herstart soms om één klik toestemming.
 async function herstelKoppelingen() {
   if (!KAN_SCHRIJVEN) { staat.hersteld = true; tekenSchijf(); return; }
-  const wmH = await haalMap('werkmap'), sjH = await haalMap('sjabloon');
-  if (sjH) {
-    if (await heeftToestemming(sjH, 'read')) await koppel('sjabloon', sjH);
-    else staat.sjabloon = { handle: sjH, naam: sjH.name, verbonden: false, fout: '', bron: 'eigen' };
-  }
-  if (wmH) {
-    if (await heeftToestemming(wmH, 'readwrite')) await koppel('werkmap', wmH);
-    else staat.werkmap = { handle: wmH, naam: wmH.name, verbonden: false, fout: '', mappen: [] };
+  const hmH = await haalMap('hoofdmap');
+  if (hmH) {
+    if (await heeftToestemming(hmH, 'readwrite')) await koppel('hoofdmap', hmH);
+    else staat.hoofdmap = { handle: hmH, naam: hmH.name, verbonden: false, fout: '', jaren: [] };
   }
   staat.hersteld = true;
   tekenSchijf();
   vernieuw(true);
-  if (!wmH) openInstellingen(true);
+  if (!hmH) openInstellingen(true);
 }
-const moetVerbinden = () => KAN_SCHRIJVEN && ['werkmap', 'sjabloon'].some(wat => staat[wat]?.handle && !staat[wat].verbonden);
-// Eén klik verbindt alles: eerst de toestemmingen vragen (snel achter elkaar), daarna pas lezen
+const moetVerbinden = () => KAN_SCHRIJVEN && !!staat.hoofdmap?.handle && !staat.hoofdmap.verbonden;
 let verbindtNu = false;
 async function verbindAlles() {
-  if (staat.bezig || verbindtNu) return;
+  const hm = staat.hoofdmap;
+  if (staat.bezig || verbindtNu || !hm?.handle || hm.verbonden) return;
   verbindtNu = true;
   try {
-    const teDoen = ['werkmap', 'sjabloon'].filter(wat => staat[wat]?.handle && !staat[wat].verbonden);
-    const gelukt = [];
-    for (const wat of teDoen) {
-      const s = staat[wat];
-      try {
-        if (await s.handle.requestPermission({ mode: modus(wat) }) === 'granted') { s.fout = ''; gelukt.push(wat); }
-        else { s.fout = 'Geen toestemming gekregen. Klik nog eens op Verbinden en kies Toestaan.'; break; }
-      } catch (e) {
-        s.fout = e.name === 'NotFoundError' ? 'Deze map bestaat niet meer. Kies de map opnieuw in Instellingen.'
-          : e.name === 'SecurityError' ? 'Klik nog eens op Verbinden.'
-          : `Verbinden lukte niet: ${foutTekst(e)}`;
-        break;
-      }
-    }
-    // eerst een eigen sjabloonmap, dan de werkmap (die zoekt anders zelf een sjabloon)
-    for (const wat of ['sjabloon', 'werkmap']) if (gelukt.includes(wat)) await koppel(wat, staat[wat].handle, wat === 'sjabloon' ? { bron: 'eigen' } : {});
+    if (await hm.handle.requestPermission({ mode: 'readwrite' }) === 'granted') await koppel('hoofdmap', hm.handle);
+    else hm.fout = 'Geen toestemming gekregen. Klik nog eens op Verbinden en kies Toestaan.';
+  } catch (e) {
+    hm.fout = e.name === 'NotFoundError' ? 'Deze map bestaat niet meer. Kies de map opnieuw in Instellingen.'
+      : e.name === 'SecurityError' ? 'Klik nog eens op Verbinden.'
+      : `Verbinden lukte niet: ${foutTekst(e)}`;
   } finally { verbindtNu = false; }
   tekenSchijf();
 }
@@ -857,7 +869,7 @@ async function leesWerkmap() {
   wm.mappen = [...lijst.values()].filter(e => e.soort === 'map').map(e => e.naam).sort(natuurlijk);
 }
 // De opdrachtgevers: alle mappen in de werkmap, behalve de sjabloonmap
-function sjabloonMapInWerkmap() { const sj = staat.sjabloon; return sj?.bron === 'werkmap' && sj.rel?.length ? klein(sj.rel[0]) : ''; }
+function sjabloonMapInWerkmap() { const sj = staat.sjabloon; return sj?.rel?.length ? klein(sj.rel[0]) : ''; }
 function klantNamen() {
   const wm = staat.werkmap;
   if (!wm?.verbonden) return [];
@@ -903,31 +915,26 @@ async function leesSjabloon() {
 function sjabloonProbleem() {
   const sj = staat.sjabloon;
   if (!KAN_SCHRIJVEN || !staat.werkmap?.verbonden) return '';
-  if (!sj?.handle) return `De sjabloonmap is niet gevonden. Verwacht: ${basisPad('sjabloon') || 'een map met “enkel object” en “portefeuille”'}.`;
-  if (!sj.verbonden) return 'De sjabloonmap is nog niet verbonden.';
+  if (!sj?.handle) return `De voorbeeldenmap is niet gevonden. Verwacht: ${basisPad('sjabloon') || 'een map met “enkel object” en “portefeuille”'}.`;
   if (sj.fout) return sj.fout;
   const mist = [];
   if (!sj.object) mist.push('“enkel object”');
   if (!sj.portefeuille) mist.push('“portefeuille”');
   else if (!sj.dossier) mist.push('“portefeuille\\Dossiernummer”');
-  return mist.length ? `In de sjabloonmap ontbreekt ${mist.join(' en ')}.` : '';
+  return mist.length ? `In de voorbeeldenmap ontbreekt ${mist.join(' en ')}.` : '';
 }
 function telBoom(kinderen) {
   let mappen = 0, bestanden = 0;
   (function loop(lijst) { for (const k of lijst || []) { if (k.soort === 'map') { mappen++; loop(k.kinderen); } else bestanden++; } })(kinderen);
   return `${meervoud(mappen, 'map', 'mappen')}, ${meervoud(bestanden, 'bestand', 'bestanden')}`;
 }
+// Opnieuw kijken wat er op de schijf staat (jaren, opdrachtgevers, voorbeelden)
 async function verversAlles() {
-  if (staat.bezig) return;
-  lijstCache.clear();
-  for (const wat of ['werkmap', 'sjabloon']) {
-    const s = staat[wat];
-    if (!s?.verbonden) continue;
-    try { s.fout = ''; if (wat === 'werkmap') await leesWerkmap(); else await leesSjabloon(); }
-    catch (e) { s.fout = `Lezen lukte niet: ${foutTekst(e)}`; if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') s.verbonden = false; }
-  }
-  if (staat.werkmap?.verbonden && !staat.sjabloon) await sjabloonUitWerkmap();
-  tekenSchijf();
+  const hm = staat.hoofdmap;
+  if (staat.bezig || !hm?.verbonden) return;
+  try { hm.fout = ''; await leesJaren(); }
+  catch (e) { hm.fout = `Lezen lukte niet: ${foutTekst(e)}`; if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') hm.verbonden = false; }
+  await openJaar();
   await vernieuwNu();
 }
 
@@ -1199,108 +1206,131 @@ function pasToegangToe() {
   const uit = staat.bezig, wacht = !staat.soort;
   document.querySelectorAll('.keuze').forEach(b => { b.disabled = uit; });
   for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal', 'vinkNieuweKlant']) $(id).disabled = uit || wacht;
-  for (const id of ['padWerkmap', 'padSjabloon']) $(id).disabled = uit;
+  for (const id of ['padHoofdmap', 'sjabloonNaam']) $(id).disabled = uit;
+  $('kiesJaar').disabled = uit || !staat.hoofdmap?.verbonden;
   document.querySelectorAll('#segWijze button').forEach(b => { b.disabled = uit || wacht; });
   for (const id of ['stapKlant', 'stapPortefeuille', 'stapNummers']) $(id).classList.toggle('wacht', wacht);
   document.querySelectorAll('#dlgSchijf .koppeling button, #verbindBalk button, .lijkt-op button').forEach(b => { b.disabled = uit; });
-  $('knopVervers').disabled = uit || !staat.werkmap?.verbonden;
+  $('knopVervers').disabled = uit || !staat.hoofdmap?.verbonden;
 }
 
 /* ---------- Schijf: knop rechtsboven, balk boven het formulier en het instellingenvenster ---------- */
+// Is alles in orde om mappen te maken? Leeg = ja, anders een korte uitleg.
+function schijfProbleem() {
+  const hm = staat.hoofdmap, wm = staat.werkmap;
+  if (!KAN_SCHRIJVEN) return 'Deze browser maakt zelf geen mappen.';
+  if (!hm?.handle) return 'De schijf is nog niet gekoppeld.';
+  if (!hm.verbonden) return 'Nog niet verbonden met de schijf.';
+  if (hm.fout) return hm.fout;
+  if (padWaarschuwing()) return padWaarschuwing();
+  if (wm?.ontbreekt) return `In ${basisPad('hoofdmap')} staat (nog) geen map ${staat.jaar}.`;
+  if (wm?.fout) return wm.fout;
+  if (!wm?.verbonden) return 'De map van het jaar is niet bereikbaar.';
+  return sjabloonProbleem();
+}
 function tekenSchijf() {
-  const wm = staat.werkmap;
-  const afwijking = padWaarschuwing('werkmap');
+  const hm = staat.hoofdmap, probleem = schijfProbleem();
   // knop rechtsboven
   const knop = $('verbinding');
-  knop.classList.toggle('aan', !!wm?.verbonden && !afwijking && !sjabloonProbleem());
-  knop.classList.toggle('half', !!wm?.handle && (!wm.verbonden || !!afwijking || !!sjabloonProbleem()));
-  $('verbindingTekst').textContent = !KAN_SCHRIJVEN ? 'Alleen voorbeeld' : !staat.hersteld ? 'Laden…' : wm?.verbonden ? werkmapWeergave(true) : wm?.handle ? 'Niet verbonden' : 'Niet gekoppeld';
-  knop.title = `${wm?.verbonden ? `Verbonden met ${werkmapWeergave(true)}. ` : ''}Instellingen`;
+  knop.classList.toggle('aan', !probleem && staat.jaar === HUIDIG_JAAR);
+  knop.classList.toggle('half', !!hm?.handle && (!!probleem || staat.jaar !== HUIDIG_JAAR));
+  if (staat.werkmap?.verbonden) $('verbindingTekst').innerHTML = `<span class="vt-lang">${esc(werkmapWeergave(true))}</span><span class="vt-kort">${esc(staat.jaar)}</span>`;
+  else $('verbindingTekst').textContent = !KAN_SCHRIJVEN ? 'Alleen voorbeeld' : !staat.hersteld ? 'Laden…' : hm?.handle ? (hm.verbonden ? 'Niet in orde' : 'Niet verbonden') : 'Niet gekoppeld';
+  knop.title = `${staat.werkmap?.verbonden ? `Verbonden met ${werkmapWeergave(true)}. ` : ''}Instellingen`;
   tekenVerbindBalk();
   // instellingenvenster
-  $('rijWerkmap').innerHTML = koppelingHtml('werkmap');
-  $('rijSjabloon').innerHTML = koppelingHtml('sjabloon');
-  $('rijWerkmap').classList.toggle('goed', !!wm?.verbonden && !wm.fout && !afwijking);
-  $('rijSjabloon').classList.toggle('goed', !!staat.sjabloon?.verbonden && !sjabloonProbleem());
-  for (const [wat, id] of [['werkmap', 'meldPadWerkmap'], ['sjabloon', 'meldPadSjabloon']]) {
-    const w = padWaarschuwing(wat);
-    $(id).textContent = w;
-    $(id).classList.toggle('fout', !!w);
-  }
+  $('rijHoofdmap').innerHTML = hoofdmapHtml();
+  $('rijHoofdmap').classList.toggle('goed', !!hm?.verbonden && !hm.fout && !padWaarschuwing());
+  tekenJaar();
+  const w = padWaarschuwing();
+  $('meldPadHoofdmap').textContent = w;
+  $('meldPadHoofdmap').classList.toggle('fout', !!w);
   const klaarKnop = $('knopSchijfKlaar');
-  klaarKnop.textContent = wm?.verbonden ? 'Klaar' : 'Later';
-  klaarKnop.className = `knop ${wm?.verbonden && !afwijking && !sjabloonProbleem() ? 'knop-geel' : 'knop-wit'}`;
+  klaarKnop.textContent = hm?.verbonden ? 'Klaar' : 'Later';
+  klaarKnop.className = `knop ${!probleem ? 'knop-geel' : 'knop-wit'}`;
   pasToegangToe();
 }
 function tekenVerbindBalk() {
-  const balk = $('verbindBalk'), wm = staat.werkmap;
+  const balk = $('verbindBalk'), hm = staat.hoofdmap, wm = staat.werkmap;
   let soort = 'info', icoon = ICOON.info, tekst = '', knoppen = '';
+  const instKnop = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
   if (!KAN_SCHRIJVEN) {
     soort = 'fout'; icoon = ICOON.fout;
     tekst = 'Deze browser kan zelf geen mappen maken. Open deze pagina in <b>Edge</b> of <b>Chrome</b>. Lukt dat niet, gebruik dan het PowerShell-script (onder de knop bij Controle).';
   } else if (!staat.hersteld) {
     tekst = '';
-  } else if (!wm?.handle) {
-    tekst = `De app is nog niet gekoppeld aan de schijf (<span class="pad">${esc(basisPad('werkmap'))}</span>). Dat hoeft maar één keer.`;
+  } else if (!hm?.handle) {
+    tekst = `De app is nog niet gekoppeld aan de schijf (<span class="pad">${esc(basisPad('hoofdmap'))}</span>). Dat hoeft maar één keer.`;
     knoppen = '<button type="button" class="knop knop-geel" data-instellingen>Schijf koppelen</button>';
   } else if (moetVerbinden()) {
-    tekst = `Klik op <b>Verbinden</b> om verder te werken met <span class="pad">${esc(werkmapWeergave(true))}</span>. De browser vraagt dan om toestemming: kies <b>Toestaan</b>. Krijg je de keuze om het <b>bij elk bezoek</b> toe te staan? Kies die, dan hoeft dit voortaan niet meer.`;
+    tekst = `Klik op <b>Verbinden</b> om verder te werken met <span class="pad">${esc(basisPad('hoofdmap'))}</span>. De browser vraagt dan om toestemming: kies <b>Toestaan</b>. Krijg je de keuze om het <b>bij elk bezoek</b> toe te staan? Kies die, dan hoeft dit voortaan niet meer.`;
     knoppen = '<button type="button" class="knop knop-geel" data-verbind>Verbinden</button>';
-  } else if (wm.fout) {
+  } else if (wm?.ontbreekt) {
     soort = 'fout'; icoon = ICOON.fout;
-    tekst = `Werkmap: ${esc(wm.fout)}`;
-    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
-  } else if (padWaarschuwing('werkmap')) {
+    tekst = `In <span class="pad">${esc(basisPad('hoofdmap'))}</span> staat (nog) geen map <b>${esc(staat.jaar)}</b>. Laat die eerst aanmaken${hm.jaren.length ? `, of kies tijdelijk een ander jaar in Instellingen` : ''}.`;
+    knoppen = instKnop;
+  } else if (schijfProbleem()) {
     soort = 'let'; icoon = ICOON.let;
-    tekst = `${esc(padWaarschuwing('werkmap'))} Kies de juiste map in Instellingen.`;
-    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
-  } else if (sjabloonProbleem()) {
+    tekst = `${esc(schijfProbleem())} Zonder dit kunnen er geen mappen worden gemaakt.`;
+    knoppen = instKnop;
+  } else if (staat.jaar !== HUIDIG_JAAR) {
     soort = 'let'; icoon = ICOON.let;
-    tekst = `${esc(sjabloonProbleem())} Zonder sjabloon kunnen er geen mappen worden gemaakt.`;
-    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
+    tekst = `Let op: je werkt nu in <b>${esc(staat.jaar)}</b>, niet in het huidige jaar ${HUIDIG_JAAR}.`;
+    knoppen = hm.jaren.includes(HUIDIG_JAAR) ? `<button type="button" class="knop knop-wit" data-jaar="${HUIDIG_JAAR}">Terug naar ${HUIDIG_JAAR}</button>` : instKnop;
   }
   balk.hidden = !tekst;
   balk.className = `verbind-balk ${soort}`;
   balk.innerHTML = tekst ? `${icoon}<span class="verbind-tekst">${tekst}</span>${knoppen}` : '';
 }
-function koppelingHtml(wat) {
-  const s = staat[wat], pad = basisPad(wat);
-  const titel = wat === 'werkmap' ? 'Werkmap' : 'Sjabloonmap';
+function hoofdmapHtml() {
+  const s = staat.hoofdmap, pad = basisPad('hoofdmap');
   let chip = '', info = '', knoppen = '';
-  const kiesKnop = (label, stijl) => `<button type="button" class="knop ${stijl} knop-s" data-kies="${wat}">${label}</button>`;
+  const kiesKnop = (label, stijl) => `<button type="button" class="knop ${stijl} knop-s" data-kies>${label}</button>`;
   const stappen = esc(pad).split('\\').filter(Boolean).map(d => `<b>${d}</b>`).join(' › ');
   if (!KAN_SCHRIJVEN) {
     info = 'Deze browser kan geen mappen openen. Gebruik Edge of Chrome.';
-  } else if (wat === 'sjabloon' && !s?.handle && !staat.werkmap?.verbonden) {
-    chip = '<span class="chip c-grijs">Wacht op werkmap</span>';
-    info = 'Staat de sjabloonmap in de werkmap? Dan vindt de app hem vanzelf.';
   } else if (!s?.handle) {
-    chip = `<span class="chip ${wat === 'werkmap' ? 'c-let' : 'c-rood'}">${wat === 'werkmap' ? 'Nog niet gekozen' : 'Niet gevonden'}</span>`;
-    info = wat === 'werkmap'
-      ? `Klik op <b>Map kiezen…</b>, ga naar ${stappen || 'de map met alle opdrachtgevers'} en klik op <b>Map selecteren</b>.`
-      : `Niet gevonden in de werkmap. Klik op <b>Map kiezen…</b>, ga naar ${stappen || 'de map met “enkel object” en “portefeuille”'} en klik op <b>Map selecteren</b>.`;
+    chip = '<span class="chip c-let">Nog niet gekozen</span>';
+    info = `Klik op <b>Map kiezen…</b>, ga naar ${stappen || 'de map met een map per jaar'} en klik op <b>Map selecteren</b>.`;
     knoppen = kiesKnop('Map kiezen…', 'knop-navy');
   } else if (!s.verbonden) {
     chip = '<span class="chip c-let">Niet verbonden</span>';
     info = `Gekozen: <b>${esc(s.naam)}</b>. De browser wacht op toestemming.`;
     knoppen = '<button type="button" class="knop knop-geel knop-s" data-verbind>Verbinden</button>' + kiesKnop('Andere map…', 'knop-tekst');
   } else {
-    chip = '<span class="chip c-goed">Verbonden</span>';
+    chip = padWaarschuwing() ? '<span class="chip c-rood">Verkeerde map?</span>' : '<span class="chip c-goed">Verbonden</span>';
     knoppen = kiesKnop('Andere map…', 'knop-wit');
-    if (wat === 'werkmap') info = `Gekozen map: <b>${esc(s.naam)}</b> · ${meervoud(klantNamen().length, 'opdrachtgever', 'opdrachtgevers')} gevonden.`;
-    else {
-      const delen = [];
-      delen.push(s.object ? `<b title="${esc(telBoom(s.object))}">${esc(s.namen.object)}</b>` : '<span class="fouttekst">“enkel object” ontbreekt</span>');
-      delen.push(s.portefeuille ? `<b title="${esc(telBoom(s.portefeuille))}">${esc(s.namen.portefeuille)}</b>${s.dossier ? ` (met <b title="${esc(telBoom(s.dossier))}">${esc(s.namen.dossier)}</b>)` : ' <span class="fouttekst">(zonder “Dossiernummer”)</span>'}` : '<span class="fouttekst">“portefeuille” ontbreekt</span>');
-      info = `${s.bron === 'werkmap' ? 'Gevonden in de werkmap' : `Gekozen map: <b>${esc(s.naam)}</b>`} · ${delen.join(' · ')}`;
-    }
+    info = `Gekozen map: <b>${esc(s.naam)}</b> · ${s.jaren.length ? `jaren: ${esc(s.jaren.slice(0, 6).join(', '))}${s.jaren.length > 6 ? ' …' : ''}` : 'geen jaarmappen gevonden'}`;
   }
-  const afwijking = padWaarschuwing(wat);
   if (s?.fout) info = `<span class="fouttekst">${esc(s.fout)}</span>`;
-  else if (afwijking && s?.verbonden) info += `<br><span class="fouttekst">${esc(afwijking)}</span>`;
-  return `<span class="koppeling-icoon">${wat === 'werkmap' ? ICOON.schijf : ICOON.sjabloon}</span>
-    <div class="koppeling-tekst"><span class="kop">${titel} ${chip}</span><span class="koppeling-pad">${esc(pad || '(geen pad ingesteld)')}</span><span class="zacht">${info}</span></div>
+  else if (padWaarschuwing() && s?.verbonden) info += `<br><span class="fouttekst">${esc(padWaarschuwing())}</span>`;
+  return `<span class="koppeling-icoon">${ICOON.schijf}</span>
+    <div class="koppeling-tekst"><span class="kop">Hoofdmap ${chip}</span><span class="koppeling-pad">${esc(pad || '(geen pad ingesteld)')}</span><span class="zacht">${info}</span></div>
     <div class="koppeling-knoppen">${knoppen}</div>`;
+}
+function tekenJaar() {
+  const hm = staat.hoofdmap, wm = staat.werkmap, sj = staat.sjabloon;
+  const jaren = [...new Set([HUIDIG_JAAR, staat.jaar, ...(hm?.jaren || [])])].sort().reverse();
+  const select = $('kiesJaar');
+  select.innerHTML = jaren.map(j => `<option value="${esc(j)}"${j === staat.jaar ? ' selected' : ''}>${esc(j)}${j === HUIDIG_JAAR ? ' (dit jaar)' : ''}</option>`).join('');
+  select.value = staat.jaar;
+  $('jaarChip').innerHTML = staat.jaar === HUIDIG_JAAR ? '' : '<span class="chip c-let">Ander jaar</span>';
+  $('jaarUitleg').textContent = staat.jaar === HUIDIG_JAAR ? 'Standaard het huidige jaar.' : 'Alleen voor nu: na herladen weer het huidige jaar.';
+  const regel = (ok, html) => `<span class="${ok ? 'ok' : 'mis'}">${ok ? ICOON.vink : ICOON.kruis}<span>${html}</span></span>`;
+  const r = [];
+  if (hm?.verbonden && !padWaarschuwing()) {
+    if (wm?.verbonden) r.push(regel(true, `<span class="pad">${esc(basisPad('werkmap'))}</span> · ${meervoud(klantNamen().length, 'opdrachtgever', 'opdrachtgevers')}`));
+    else r.push(regel(false, wm?.ontbreekt ? `<span class="pad">${esc(basisPad('werkmap'))}</span> bestaat nog niet` : esc(wm?.fout || 'Map van het jaar niet bereikbaar')));
+    if (wm?.verbonden) {
+      if (!sj) r.push(regel(false, `Geen voorbeeldenmap gevonden (verwacht: <span class="pad">${esc(instellingen.sjabloonNaam)}</span>)`));
+      else {
+        const p = sjabloonProbleem();
+        r.push(regel(!p, `<span class="pad">${esc(sj.naam)}</span> · ${p ? esc(p) : `<b title="${esc(telBoom(sj.object))}">${esc(sj.namen.object)}</b> · <b title="${esc(telBoom(sj.portefeuille))}">${esc(sj.namen.portefeuille)}</b> (met <b>${esc(sj.namen.dossier)}</b>)`}`));
+      }
+    }
+  } else r.push(`<span>Eerst de hoofdmap koppelen.</span>`);
+  $('jaarInfo').innerHTML = r.join('');
+  $('rijJaar').classList.toggle('goed', !schijfProbleem());
 }
 function openInstellingen(welkom) {
   $('schijfWelkom').hidden = !welkom;
@@ -1436,11 +1466,9 @@ function tekenActie() {
   if (!staat.soort) { titel = 'Nog niets om te maken'; sub = 'Begin bij stap 1: kies de soort opdracht.'; }
   else if (fout) { titel = 'Controleer je invoer'; sub = fout; }
   else if (!KAN_SCHRIJVEN) { titel = staat.compleet ? 'Gebruik het PowerShell-script' : 'Nog niet compleet'; sub = staat.compleet ? 'Deze browser maakt zelf geen mappen. Open de pagina in Edge of Chrome, of gebruik het script.' : `Vul nog in: ${ontbreekt(f).join(', ')}.`; }
-  else if (!wm?.handle) { titel = 'Nog niet gekoppeld'; sub = 'Koppel eerst de schijf: klik rechtsboven op Instellingen.'; }
-  else if (!wm.verbonden) { titel = 'Nog niet verbonden'; sub = 'Klik bovenaan op Verbinden.'; }
-  else if (wm.fout) { titel = 'Werkmap niet in orde'; sub = wm.fout; }
-  else if (padWaarschuwing('werkmap')) { titel = 'Verkeerde werkmap?'; sub = `${padWaarschuwing('werkmap')} Kies de juiste map in Instellingen.`; }
-  else if (sjabloonProbleem()) { titel = 'Sjabloon niet in orde'; sub = `${sjabloonProbleem()} Kijk bij Instellingen.`; }
+  else if (!staat.hoofdmap?.handle) { titel = 'Nog niet gekoppeld'; sub = 'Koppel eerst de schijf: klik rechtsboven op Instellingen.'; }
+  else if (moetVerbinden()) { titel = 'Nog niet verbonden'; sub = 'Klik bovenaan op Verbinden.'; }
+  else if (schijfProbleem()) { titel = 'Schijf niet in orde'; sub = `${schijfProbleem()} Kijk bij Instellingen.`; }
   else if (!staat.compleet) { titel = 'Nog niet compleet'; sub = `Vul nog in: ${ontbreekt(f).join(', ')}.`; }
   else if (staat.controleFout) { titel = 'Werkmap niet bereikbaar'; sub = 'Controleer de verbinding met de schijf en klik op Opnieuw controleren (↻).'; }
   else if (!(t.mappen + t.bestanden) && staat.klaarVoor === formulierSleutel(f)) {
@@ -1503,7 +1531,7 @@ function tekenControle() {
   const regel = (diepte, icoon, naamHtml, chip, sub, subKlasse = '') =>
     `<div class="ctl-regel" style="--diepte:${diepte}"><span class="ctl-icoon">${icoon}</span><div class="ctl-tekst"><div class="ctl-naam">${naamHtml}${chip}</div>${sub ? `<div class="ctl-sub ${subKlasse}">${sub}</div>` : ''}</div></div>`;
   const naam = k => `<span class="${k.invullen ? 'is-invullen' : ''}">${k.status === 'nieuw' ? `<b>${esc(k.naam)}</b>` : esc(k.naam)}</span>`;
-  const regels = [regel(0, ICOON.schijf, `<span class="werkmap">${esc(werkmapWeergave(true))}</span>`, '', '')];
+  const regels = [regel(0, ICOON.schijf, `<span class="werkmap">${esc(werkmapWeergave(true))}</span>`, staat.jaar === HUIDIG_JAAR ? '' : `<span class="chip c-let">Niet ${HUIDIG_JAAR}!</span>`, '')];
   regels.push(regel(1, icoonMap(18), naam(klant), statusChip(klant, { nieuw: 'Nieuwe opdrachtgever', bestaat: 'Bestaande opdrachtgever' }), ''));
   if (pf) regels.push(regel(2, icoonMap(18), naam(pf), statusChip(pf, { nieuw: 'Nieuwe portefeuille', bestaat: 'Bestaat al' }), pf.invullen ? '' : submapTekst(pf)));
   const d = pf ? 3 : 2;
@@ -1614,7 +1642,7 @@ async function bestaatAl(dir, naam) {
 }
 async function maakAan() {
   const wm = staat.werkmap;
-  if (staat.bezig || !wm?.verbonden || wm.fout || padWaarschuwing('werkmap') || sjabloonProbleem()) return;
+  if (staat.bezig || !wm?.verbonden || schijfProbleem()) return;
   try {
     let toestemming = await wm.handle.queryPermission({ mode: 'readwrite' });
     if (toestemming !== 'granted') toestemming = await wm.handle.requestPermission({ mode: 'readwrite' });
@@ -1664,7 +1692,7 @@ async function maakAan() {
   try { await verwerk(plan, wm.handle, []); }
   catch (e) { fouten.push(foutTekst(e)); }
   const hoofd = hoofdPad(plan);
-  staat.laatsteRun = log.length ? { log } : null;
+  staat.laatsteRun = log.length ? { log, map: wm.handle } : null;   // map: ook na een jaarwissel de juiste map terugdraaien
   staat.klaarVoor = log.length ? formulierSleutel(staat.formulier) : null;
   lijstCache.clear();
   try { await leesWerkmap(); } catch {}
@@ -1692,7 +1720,7 @@ function toonResultaat(r) {
 }
 
 /* ---------- Ongedaan maken (alleen wat net is gemaakt, en alleen als het onveranderd en leeg is) ---------- */
-async function mapOpPad(pad) { let d = staat.werkmap.handle; for (const naam of pad) d = await d.getDirectoryHandle(naam); return d; }
+async function mapOpPad(pad, basis) { let d = basis; for (const naam of pad) d = await d.getDirectoryHandle(naam); return d; }
 let ongedaanKlik = 0;
 async function klikOngedaan(knop) {
   if (!staat.laatsteRun || staat.bezig) return;
@@ -1716,7 +1744,7 @@ async function maakOngedaan() {
   for (const item of items) {
     const naam = item.pad[item.pad.length - 1];
     try {
-      const dir = await mapOpPad(item.pad.slice(0, -1));
+      const dir = await mapOpPad(item.pad.slice(0, -1), run.map);
       if (item.soort === 'bestand') {
         const f = await (await dir.getFileHandle(naam)).getFile();
         if (f.size !== item.grootte || f.lastModified !== item.gewijzigd) blijft.push(item.pad.join('\\') + ' (intussen gewijzigd)');
@@ -1813,14 +1841,14 @@ function psTekst() {
 function tekenPs() {
   $('psCode').textContent = psTekst();
   const w = [];
-  if (!basisPad('werkmap')) w.push(['fout', 'Vul het pad van de werkmap in. Zonder dat pad weet PowerShell niet waar de mappen moeten komen.']);
-  if (!basisPad('sjabloon')) w.push(['info', 'Zonder pad van de sjabloonmap maakt het script alleen de hoofdmappen, zonder de standaard submappen.']);
+  $('dlgWerkmapPad').textContent = basisPad('werkmap') || '—';
+  if (!basisPad('werkmap')) w.push(['fout', 'Vul het pad van de hoofdmap in. Zonder dat pad weet PowerShell niet waar de mappen moeten komen.']);
+  if (!basisPad('sjabloon')) w.push(['info', 'Zonder naam van de voorbeeldenmap maakt het script alleen de hoofdmappen, zonder de standaard submappen.']);
   $('psWaarschuwing').innerHTML = w.map(([soort, tekst]) => `<div class="blok ${soort}">${ICOON[soort]}<div>${esc(tekst)}</div></div>`).join('');
   $('knopPsKopieer').disabled = $('knopPsDownload').disabled = !basisPad('werkmap');
 }
 function openPs() {
-  $('dlgPadWerkmap').value = instellingen.padWerkmap;
-  $('dlgPadSjabloon').value = instellingen.padSjabloon;
+  zetPadVelden();
   tekenPs();
   $('dlgPs').showModal();
 }
@@ -1928,29 +1956,29 @@ function koppelGebeurtenissen() {
   // schijf: knop rechtsboven, balk boven het formulier en het instellingenvenster
   $('verbinding').addEventListener('click', () => openInstellingen(false));
   $('verbindBalk').addEventListener('click', e => {
+    const jaar = e.target.closest('[data-jaar]');
     if (e.target.closest('[data-verbind]')) verbindAlles();
-    else if (e.target.closest('[data-instellingen]')) openInstellingen(!staat.werkmap?.handle);
+    else if (jaar) kiesJaar(jaar.dataset.jaar);
+    else if (e.target.closest('[data-instellingen]')) openInstellingen(!staat.hoofdmap?.handle);
   });
   $('dlgSchijf').addEventListener('click', e => {
     if (e.target === $('dlgSchijf')) { $('dlgSchijf').close(); return; }
-    const kies = e.target.closest('[data-kies]'), verbind = e.target.closest('[data-verbind]');
-    if (kies) kiesMap(kies.dataset.kies);
-    else if (verbind) verbindAlles();
+    if (e.target.closest('[data-kies]')) kiesMap();
+    else if (e.target.closest('[data-verbind]')) verbindAlles();
   });
+  $('kiesJaar').addEventListener('change', e => kiesJaar(e.target.value));
   $('knopSchijfSluit').addEventListener('click', () => $('dlgSchijf').close());
   $('knopSchijfKlaar').addEventListener('click', () => $('dlgSchijf').close());
   $('knopPsInst').addEventListener('click', () => { $('dlgSchijf').close(); openPs(); });
-  for (const [id, sleutel] of [['padWerkmap', 'padWerkmap'], ['padSjabloon', 'padSjabloon'], ['dlgPadWerkmap', 'padWerkmap'], ['dlgPadSjabloon', 'padSjabloon']]) {
+  for (const [id, sleutel] of [['padHoofdmap', 'padHoofdmap'], ['dlgPadHoofdmap', 'padHoofdmap'], ['sjabloonNaam', 'sjabloonNaam']]) {
     $(id).addEventListener('input', e => {
       zetPad(sleutel, e.target.value);
       if (id.startsWith('dlg')) tekenPs();
       tekenSchijf();
       vernieuw();
     });
-    // Pad klaar met typen: kijk of de sjabloonmap nu wel in de werkmap te vinden is
-    $(id).addEventListener('change', async () => {
-      if (staat.werkmap?.verbonden && staat.sjabloon?.bron !== 'eigen' && !staat.bezig) { await sjabloonUitWerkmap(); tekenSchijf(); vernieuw(true); }
-    });
+    // Klaar met typen: opnieuw kijken (bijv. of de voorbeeldenmap met de nieuwe naam er wel staat)
+    $(id).addEventListener('change', () => { if (staat.hoofdmap?.verbonden && !staat.bezig) openJaar(); });
   }
   // Chrome vraagt na een herstart soms opnieuw toestemming. Dat mag alleen na een klik:
   // bij de eerste klik op de pagina vragen we het daarom meteen (één keer; daarna via de knop Verbinden).
@@ -2006,7 +2034,7 @@ function start() {
 start();
 
 // Toegang voor automatische tests
-window.mappenstructuur = { staat, koppel, vernieuwNu, psTekst, leesNummers, instellingen, lijstCache, openInstellingen, verversAlles };
+window.mappenstructuur = { staat, koppel, vernieuwNu, psTekst, leesNummers, instellingen, lijstCache, openInstellingen, verversAlles, kiesJaar };
 </script>
 </body>
 </html>
