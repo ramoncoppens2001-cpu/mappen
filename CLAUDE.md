@@ -8,22 +8,43 @@ Huisstijl: Savills (navy `#25273A`, geel `#FFDF00`, crème `#EEE8E3`).
 - `index.html` — de hele app: CSS, HTML en JS in één bestand. Geen build-stap, geen libraries.
 - `voorbeelden/` — de echte sjabloonstructuur (`enkel object`, `portefeuille` met `Dossiernummer`)
   en `voorbeeld applicatie.html` (een andere tool, alleen als stijlvoorbeeld). Niet aanpassen.
-- `test-schijf/` — speelmap om als werkmap te kiezen tijdens het testen.
+- `test-schijf/` — speelmap om als werkmap te kiezen tijdens het testen (staat in .gitignore).
+  Bevat `01. Dossier voorbeeld` (kopie van `voorbeelden/`) zoals op de echte schijf. Zet bij
+  lokaal testen in Instellingen › Paden het pad op de test-schijf, anders blokkeert de naamcontrole.
 
 ## Hoe het werkt
 - **File System Access API** (`showDirectoryPicker`): alleen Edge/Chrome. Andere browsers
-  krijgen alleen het voorbeeld + het PowerShell-script.
-- Twee mappen kiezen: **werkmap** (readwrite, bevat de opdrachtgevers) en **sjabloonmap**
-  (read, bevat `enkel object` en `portefeuille` → daarin `Dossiernummer`). Herkenning gaat op
-  naam met regex, zie `leesSjabloon()`.
+  krijgen alleen de controle + het PowerShell-script.
+- Standaardpaden in `STANDAARD_PADEN`: werkmap `T:\Dossiers\2026`, sjabloon
+  `T:\Dossiers\2026\01. Dossier voorbeeld`. Aan te passen in Instellingen › Paden aanpassen
+  (de sjabloonmap schuift mee met de werkmap, `zetPad()`).
+- Alleen de **werkmap** wordt gekozen (readwrite, bevat de opdrachtgevers). De **sjabloonmap**
+  (`enkel object` en `portefeuille` → daarin `Dossiernummer`, regex `RE_OBJECT` e.d.) wordt in de
+  werkmap gezocht (`sjabloonUitWerkmap()`, `bron: 'werkmap'`): geen aparte toestemming nodig.
+  Alleen als hij daar niet staat, kies je hem apart (`bron: 'eigen'`, eigen handle in IndexedDB).
+  De sjabloonmap telt niet mee als opdrachtgever (`klantNamen()`) en mag geen klantnaam zijn.
 - Handles worden onthouden in **IndexedDB** (`mappenstructuur` / store `mappen`); paden en de
-  gekozen invulwijze in **localStorage** (`mappenstructuur.instellingen`). Na een herstart vraagt
-  Chrome opnieuw toestemming → `verbindAlles()`.
+  gekozen invulwijze in **localStorage** (`mappenstructuur.instellingen`). `herstelKoppelingen()`
+  verbindt bij het openen vanzelf als de toestemming er nog is. Zo niet (na een herstart): balk
+  met **Verbinden** (`verbindAlles()`), en die toestemming wordt ook bij de eerste klik op de pagina
+  gevraagd. Nog nooit gekoppeld → het instellingenvenster opent vanzelf als welkomstscherm.
+- Instellingen (werkmap, sjabloon, paden, PowerShell) zitten achter de knop rechtsboven
+  (`dlgSchijf`, `openInstellingen()`).
 - Structuur op schijf:
   - los object: `werkmap\Opdrachtgever\12345\<inhoud enkel object>`
   - portefeuille: `werkmap\Opdrachtgever\Portefeuille\<inhoud portefeuille>` + per nummer
     `\12345\<inhoud Dossiernummer>`
 - Dossiernummers zijn altijd precies 5 cijfers. Max. 500 per keer (`MAX_NUMMERS`).
+
+## Fool proof
+- **Mappen aanmaken** is geblokkeerd als: niet verbonden, de gekozen werkmap een andere naam heeft
+  dan het pad in de instellingen (`padWaarschuwing()`), of het sjabloon niet compleet is
+  (`sjabloonProbleem()`). Ook `maakAan()` zelf controleert dit.
+- Nieuwe opdrachtgever: vinkje verplicht (`moetKlantBevestigen()`, `staat.bevestigdeKlant`),
+  plus "Bedoel je misschien…" bij lijkende namen (`lijktOp()`: zonder B.V./N.V., leestekens,
+  begint-met of 1–2 letters verschil). Ook bij een nieuwe portefeuille (zonder vinkje).
+- Rechts staat de **Controle** (`tekenControle()`): het pad per niveau met Nieuw/Bestaat al, en een
+  uitklapbaar lijstje submappen uit het sjabloon (`tekenSubmappen()`).
 
 ## Flow in de code
 `vernieuw()` (debounced) → `vernieuwNu()`:
@@ -47,7 +68,7 @@ mogelijk: alleen wat net gemaakt is, alleen lege mappen en ongewijzigde bestande
 - Nooit iets naar een server sturen. Geen externe scripts of fonts: de pagina moet offline werken.
 - Mapnamen controleren met `controleerNaam()` (verboden Windows-tekens, gereserveerde namen,
   eindigt op punt, max. 100 tekens). Waarschuwing bij paden > 240 tekens (`PAD_LIMIET`).
-- Breakpoints: 1099px (één kolom), 860px (typekolom weg), 699px (mobiel, boom weg), 400px.
+- Breakpoints: 1099px (één kolom, controle onder het formulier), 699px (mobiel), 400px.
   Altijd testen op **375** en **1280 px**.
 
 ## Testen
@@ -56,5 +77,6 @@ mogelijk: alleen wat net gemaakt is, alleen lege mappen en ongewijzigde bestande
 - Een echte map kiezen kan niet automatisch (native dialoog). Voor automatische tests:
   vul het **Origin Private File System** (`navigator.storage.getDirectory()`) met een
   test-structuur en roep `window.mappenstructuur.koppel('werkmap' | 'sjabloon', handle)` aan.
-- `window.mappenstructuur` geeft toegang tot `staat`, `vernieuwNu`, `psTekst`, `leesNummers`,
-  `instellingen` en `lijstCache`.
+  Maak in het OPFS een map `2026` met daarin `01. Dossier voorbeeld`, dan klopt de naamcontrole.
+- `window.mappenstructuur` geeft toegang tot `staat`, `koppel`, `vernieuwNu`, `verversAlles`,
+  `openInstellingen`, `psTekst`, `leesNummers`, `instellingen` en `lijstCache`.

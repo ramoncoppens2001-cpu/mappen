@@ -49,17 +49,16 @@
   --schaduw:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
   --schaduw-zwevend:0 12px 36px rgba(37,39,58,.2);
   --schaduw-modal:0 24px 70px rgba(37,39,58,.35);
-  --pagina-max:1376px;
+  --pagina-max:1120px;
   --pagina-rand:32px;
   --gat:20px;
   --kaart-pad:20px;
-  --kolom-links:410px;
+  --kolom-rechts:440px;
   --balk-h:56px;
   --veld-h:42px;
-  --boom-b:minmax(210px,32%);
-  --rij-h:36px;
-  --verkenner-min:340px;
-  --verkenner-tablet:520px;
+  --inspring:22px;
+  --ctl-gat:12px;
+  --lijn-boom:rgba(37,39,58,.28);
   --letter:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,Menlo,monospace;
 }
@@ -87,17 +86,20 @@ b{font-weight:650}
 .logo{width:28px;height:28px;border-radius:5px;overflow:hidden;flex:none;display:block}
 .logo svg{display:block;width:100%;height:100%}
 .merk-sub{font-weight:400;color:var(--zacht);font-size:13px;padding-left:10px;border-left:1px solid var(--lijn);white-space:nowrap}
-.verbinding{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:980px;background:var(--lijn-licht);font-size:12.5px;font-weight:500;color:var(--zacht);white-space:nowrap;min-width:0;max-width:55%}
-.verbinding span{overflow:hidden;text-overflow:ellipsis}
+/* knop rechtsboven: laat zien waarmee je verbonden bent, en opent de instellingen */
+.verbinding{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 6px 0 12px;border:0;border-radius:980px;background:var(--lijn-licht);font-size:12.5px;font-weight:500;color:var(--zacht);white-space:nowrap;min-width:0;max-width:60%}
+.verbinding:hover:not(:disabled){background:var(--lijn);color:var(--navy)}
+.verbinding .verbinding-tekst{overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px}
 .verbinding i{width:8px;height:8px;border-radius:50%;background:var(--stip-uit);flex:none}
 .verbinding.aan i{background:var(--stip-aan)}
 .verbinding.half i{background:var(--stip-half)}
+.verbinding .tandwiel{display:inline-flex;align-items:center;gap:5px;padding:0 8px;min-height:26px;border-radius:980px;background:var(--wit);color:var(--navy);font-weight:600;font-family:var(--letter)}
 
 /* ---------- pagina ---------- */
 .pagina{max-width:var(--pagina-max);margin:0 auto;padding:16px var(--pagina-rand)}
-.kolommen{display:grid;grid-template-columns:var(--kolom-links) minmax(0,1fr);gap:var(--gat);align-items:start}
+.kolommen{display:grid;grid-template-columns:minmax(0,1fr) var(--kolom-rechts);gap:var(--gat);align-items:start}
 .links{display:flex;flex-direction:column;gap:14px;min-width:0}
-.rechts{position:sticky;top:calc(var(--balk-h) + 16px);height:calc(100vh - var(--balk-h) - 32px);height:calc(100dvh - var(--balk-h) - 32px);display:flex;flex-direction:column;gap:12px;min-width:0;overflow:auto}
+.rechts{position:sticky;top:calc(var(--balk-h) + 16px);max-height:calc(100vh - var(--balk-h) - 32px);max-height:calc(100dvh - var(--balk-h) - 32px);display:flex;flex-direction:column;gap:12px;min-width:0;overflow:auto;border-radius:var(--straal)}
 .paginakop{padding:8px 4px 4px}
 .paginakop h1{font-size:24px;font-weight:700;letter-spacing:-.015em}
 .paginakop p{margin-top:4px;color:var(--zacht);font-size:13.5px}
@@ -153,6 +155,17 @@ textarea.inp{padding:10px 12px;min-height:88px;resize:vertical;line-height:1.55;
 .suggesties li.meer:hover{background:transparent}
 .suggesties mark{background:transparent;color:inherit;font-weight:700}
 
+/* "Bedoel je misschien…" en het vinkje bij een nieuwe opdrachtgever */
+.lijkt-op{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 12px;border-radius:var(--straal-m);background:var(--let-bg);color:var(--let);font-size:13px}
+.lijkt-op>svg{flex:none;margin-top:1px}
+.lijkt-knoppen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lijkt-knoppen .knop{max-width:100%;color:var(--navy)}
+.lijkt-knoppen .knop span{overflow:hidden;text-overflow:ellipsis}
+.bevestig{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:var(--straal-m);border:1.5px solid var(--let);background:var(--wit);font-size:13.5px;cursor:pointer}
+.bevestig input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--navy);cursor:pointer}
+.bevestig.aan{border-color:var(--navy);background:var(--keuze-aan)}
+.bevestig b{overflow-wrap:anywhere}
+
 /* chips */
 .chip{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 8px;border-radius:var(--straal-xs);font-size:12px;font-weight:600;white-space:nowrap;line-height:1}
 .c-grijs{background:var(--vlak);color:#3E4050}
@@ -191,21 +204,27 @@ textarea.inp{padding:10px 12px;min-height:88px;resize:vertical;line-height:1.55;
 .knop-tekst:hover:not(:disabled){color:var(--navy);background:var(--lijn-licht)}
 .knop-rood{background:var(--wit);color:var(--fout);box-shadow:inset 0 0 0 1.5px rgba(158,18,24,.35)}
 
-/* schijf: werkmap en sjabloonmap */
-.koppeling{display:flex;align-items:center;gap:12px;padding:12px 0}
-.koppeling+.koppeling{border-top:1px solid var(--lijn)}
-#rijWerkmap{padding-top:0}
-.schijf-kort{display:flex;align-items:center;gap:12px}
-.verbind-balk{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 10px 10px 12px;border-radius:var(--straal-m);background:var(--info-bg);font-size:13px}
-.verbind-tekst{flex:1;min-width:0}
-.stap-kop .kop-knop{margin:-4px 0 0 auto}
+/* balk boven het formulier: verbinden, koppelen of een probleem met de schijf */
+.verbind-balk{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:14px 14px 14px 16px;border-radius:var(--straal);background:var(--info-bg);font-size:13.5px;box-shadow:var(--schaduw)}
+.verbind-balk>svg{flex:none}
+.verbind-balk.let{background:var(--let-bg);color:var(--let)}
+.verbind-balk.fout{background:var(--fout-bg);color:var(--fout)}
+.verbind-tekst{flex:1;min-width:200px}
+.verbind-tekst b{overflow-wrap:anywhere}
+.pad{font-family:var(--mono);font-size:.94em;font-weight:600;overflow-wrap:anywhere}
+
+/* instellingen: werkmap en sjabloonmap */
+.koppeling{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--straal-m);background:var(--balk);border:1px solid var(--lijn)}
+.koppeling.goed{background:var(--wit)}
 .koppeling-icoon{width:36px;height:36px;border-radius:10px;background:var(--vlak);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--navy)}
-.koppeling-tekst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.koppeling-tekst .kop{display:flex;align-items:center;gap:8px}
-.koppeling-tekst b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.koppeling-tekst{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.koppeling-tekst .kop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.koppeling-pad{font-family:var(--mono);font-size:15px;font-weight:650;overflow-wrap:anywhere}
 .koppeling-tekst .zacht{font-size:12.5px;overflow-wrap:anywhere}
 .koppeling-knoppen{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-details.paden{margin-top:4px;border-top:1px solid var(--lijn);padding-top:12px}
+.welkom{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--straal-m);background:var(--info-bg);font-size:13.5px}
+.welkom ol{padding-left:20px;display:flex;flex-direction:column;gap:2px}
+details.paden{border-top:1px solid var(--lijn);padding-top:12px}
 details.paden summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--zacht);list-style:none;display:flex;align-items:flex-start;gap:6px}
 details.paden summary>span:first-child{display:inline-flex;margin-top:2px}
 details.paden summary::-webkit-details-marker{display:none}
@@ -214,68 +233,59 @@ details.paden[open] summary svg{transform:rotate(90deg)}
 details.paden summary .zacht{font-weight:400}
 .paden-velden{display:grid;gap:12px;margin-top:12px}
 
-/* ---------- meldingen boven de verkenner ---------- */
+/* ---------- meldingen in de controle ---------- */
 .meldingen{display:flex;flex-direction:column;gap:8px;flex:none}
 .meldingen:empty{display:none}
-.blok{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--straal-m);font-size:13px;line-height:1.45;background:var(--wit);box-shadow:var(--schaduw)}
+.blok{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--straal-m);font-size:13px;line-height:1.45;background:var(--vlak)}
 .blok>svg{flex:none;margin-top:1px}
 .blok.info{background:var(--info-bg)}
 .blok.let{background:var(--let-bg);color:var(--let)}
 .blok.fout{background:var(--fout-bg);color:var(--fout)}
 .blok.goed{background:var(--goed-bg);color:var(--goed)}
 
-/* ---------- verkenner ---------- */
-.verkenner{flex:1 1 auto;min-height:var(--verkenner-min);display:flex;flex-direction:column;overflow:hidden}
-.vk-titel{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--lijn);background:var(--balk)}
-.vk-titel-naam{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:13.5px}
-.vk-samenvatting{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.vk-balk{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--lijn)}
-.vk-knop{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.vk-knop:hover:not(:disabled){background:var(--vlak)}
-.vk-adres{flex:1;min-width:0;display:flex;align-items:center;gap:0;height:34px;margin-left:4px;padding:0 4px;border-radius:8px;background:var(--vlak);overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
-.vk-adres::-webkit-scrollbar{display:none}
-.kruimel{display:inline-flex;align-items:center;gap:6px;flex:none;border:0;background:transparent;padding:4px 6px;border-radius:6px;font-size:13px;color:var(--tekst);max-width:260px}
-.kruimel span{overflow:hidden;text-overflow:ellipsis}
-.kruimel:hover{background:var(--wit)}
-.kruimel[aria-current]{font-weight:600}
-.kruimel.is-invullen span{font-style:italic;color:var(--zacht)}
-.kruimel-sep{color:var(--zachter);flex:none;padding:0 1px}
-.vk-lijf{flex:1;min-height:0;display:grid;grid-template-columns:var(--boom-b) minmax(0,1fr)}
-.vk-boom{overflow:auto;border-right:1px solid var(--lijn);padding:8px 6px;background:var(--balk)}
-.boom-rij{display:flex;align-items:center;gap:1px;padding-left:calc(var(--diepte) * 14px)}
-.boom-pijl{width:20px;height:26px;border:0;padding:0;background:transparent;color:var(--zachter);display:inline-flex;align-items:center;justify-content:center;border-radius:4px;flex:none}
-.boom-pijl svg{transition:transform .15s}
-.boom-rij[aria-expanded="true"] .boom-pijl svg{transform:rotate(90deg)}
-.boom-pijl:disabled{visibility:hidden}
-.boom-naam{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;font-size:13px;text-align:left;white-space:nowrap}
-.boom-naam span{overflow:hidden;text-overflow:ellipsis}
-.boom-naam svg{flex:none}
-.boom-naam:hover{background:var(--wit)}
-.boom-rij.huidig .boom-naam{background:var(--selectie);font-weight:600}
-.boom-naam.is-bestaat span{color:var(--zacht)}
-.boom-naam.is-invullen span{font-style:italic;color:var(--zacht)}
-.stip{width:7px;height:7px;border-radius:50%;background:var(--geel);box-shadow:0 0 0 1px rgba(37,39,58,.35);flex:none;margin-left:auto}
-.vk-inhoud{display:flex;flex-direction:column;min-width:0;min-height:0}
-.vk-kolommen,.vk-rij{display:grid;grid-template-columns:minmax(0,1fr) 96px 118px;gap:12px;align-items:center}
-.vk-kolommen{padding:8px 14px;font-size:12px;font-weight:600;color:var(--zacht);border-bottom:1px solid var(--lijn)}
-.vk-rijen{flex:1;min-height:0;overflow:auto}
-.vk-rij{width:100%;min-height:var(--rij-h);padding:0 14px;border:0;border-bottom:1px solid var(--lijn-licht);background:transparent;text-align:left;font-size:13.5px;color:var(--tekst)}
-button.vk-rij:hover{background:var(--hover)}
-button.vk-rij:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
-.vk-naam{display:flex;align-items:center;gap:9px;min-width:0}
-.vk-naam svg{flex:none}
-.vk-naam-tekst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vk-rij.is-bestaat .vk-naam-tekst{color:var(--zacht)}
-.vk-rij.is-invullen .vk-naam-tekst{font-style:italic;color:var(--zacht)}
-.vk-st{display:flex;align-items:center}
-.vk-type{font-size:12.5px;color:var(--zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vk-anders{padding:10px 14px;font-size:12.5px;color:var(--zachter);font-style:italic}
-.vk-leegmap{padding:28px 14px;text-align:center;color:var(--zacht);font-size:13px}
-.vk-status{display:flex;gap:6px 14px;flex-wrap:wrap;padding:7px 14px;font-size:12px;color:var(--zacht);border-top:1px solid var(--lijn);background:var(--balk)}
-.vk-status:empty{display:none}
-.vk-leeg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:40px 24px;color:var(--zacht)}
-.vk-leeg h3{color:var(--tekst);font-size:16px;font-weight:650;margin-top:8px}
-.vk-leeg p{max-width:380px;font-size:13.5px}
+/* ---------- controle: waar komen de mappen ---------- */
+.controle{display:flex;flex-direction:column;flex:none}
+.ctl-kop{display:flex;align-items:center;gap:10px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--lijn)}
+.ctl-kop h2{font-size:16px;font-weight:650;letter-spacing:-.01em}
+.ctl-kop p{font-size:12.5px;color:var(--zacht)}
+.ikoon-knop{width:34px;height:34px;margin-left:auto;border:0;border-radius:8px;background:transparent;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ikoon-knop:hover:not(:disabled){background:var(--vlak)}
+.ctl-lijf{padding:16px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.ctl-leeg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 8px 8px;color:var(--zacht);font-size:13.5px}
+.ctl-boom{display:flex;flex-direction:column;gap:var(--ctl-gat)}
+.ctl-regel{position:relative;display:flex;gap:9px;align-items:flex-start;min-width:0;padding-left:calc(var(--diepte) * var(--inspring))}
+/* lijntjes van map naar submap, zoals in de verkenner */
+.ctl-regel:not(:last-child)::after{content:'';position:absolute;left:calc(var(--diepte) * var(--inspring) + 8.25px);top:23px;bottom:calc(-1 * var(--ctl-gat) - 11.5px);border-left:1.5px solid var(--lijn-boom)}
+.ctl-regel+.ctl-regel::before{content:'';position:absolute;left:calc((var(--diepte) - 1) * var(--inspring) + 8.25px);top:10px;width:calc(var(--inspring) - 11px);border-top:1.5px solid var(--lijn-boom)}
+.ctl-icoon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:22px;flex:none;color:var(--navy)}
+.ctl-tekst{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ctl-naam{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:22px;font-size:14px}
+.ctl-naam>span:first-child{overflow-wrap:anywhere}
+.ctl-naam .is-invullen{font-style:italic;color:var(--zachter)}
+.ctl-naam .werkmap{font-family:var(--mono);font-size:13px;font-weight:600}
+.ctl-sub{font-size:12.5px;color:var(--zacht);overflow-wrap:anywhere}
+.ctl-sub.nummers-tekst{font-family:var(--mono);font-size:12px}
+/* uitklapbaar lijstje met de submappen uit het sjabloon */
+details.ctl-details{border-radius:var(--straal-m);background:var(--balk);border:1px solid var(--lijn-licht)}
+details.ctl-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--zacht)}
+details.ctl-details summary::-webkit-details-marker{display:none}
+details.ctl-details summary svg{transition:transform .15s;flex:none}
+details.ctl-details[open] summary svg{transform:rotate(90deg)}
+details.ctl-details summary:hover{color:var(--navy)}
+.ctl-submappen{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow:auto}
+.ctl-submappen h3{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--zacht);margin-top:2px}
+.ctl-lijst{list-style:none;margin:0;padding:0}
+.ctl-lijst .ctl-lijst{padding-left:18px}
+.ctl-lijst li>span{display:flex;align-items:center;gap:7px;min-height:24px;font-size:13px}
+.ctl-lijst li>span svg{flex:none}
+.ctl-actie{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--lijn)}
+.actie-tekst{display:flex;flex-direction:column;gap:2px}
+.actie-tekst b{font-size:15px}
+.actie-tekst span{font-size:12.5px;color:var(--zacht)}
+.knop-start{width:100%;min-height:52px;font-size:16px;border-radius:14px}
+.knop-start:not(:disabled){box-shadow:0 2px 0 rgba(37,39,58,.12)}
+.voortgang{height:6px;border-radius:3px;background:var(--vlak);overflow:hidden}
+.voortgang i{display:block;height:100%;width:0;background:var(--navy);border-radius:3px;transition:width .15s}
 .ic-map .voor{fill:var(--map-voor)}
 .ic-map .achter{fill:var(--map-achter)}
 .ic-bestand .blad{fill:var(--wit);stroke:var(--blad-rand);stroke-width:1}
@@ -286,14 +296,7 @@ button.vk-rij:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
 .ic-bestand.pdf .etiket{fill:var(--pdf)}
 .ic-bestand text{font:700 6.4px var(--letter);fill:var(--wit)}
 
-/* ---------- actiebalk en resultaat ---------- */
-.actiebalk{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:14px 16px 14px 20px}
-.actie-tekst{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
-.actie-tekst b{font-size:15px}
-.actie-tekst span{font-size:12.5px;color:var(--zacht)}
-.actie-knoppen{display:flex;gap:8px;flex-wrap:wrap}
-.voortgang{flex-basis:100%;height:6px;border-radius:3px;background:var(--vlak);overflow:hidden}
-.voortgang i{display:block;height:100%;width:0;background:var(--navy);border-radius:3px;transition:width .15s}
+/* ---------- resultaat ---------- */
 .resultaat{flex:none;padding:16px 18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:calc(var(--balk-h) + 12px)}
 .res-kop{display:flex;gap:12px;align-items:flex-start}
 .res-icoon{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -306,8 +309,9 @@ button.vk-rij:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
 .res-fouten{margin:0;padding:10px 14px 10px 30px;border-radius:var(--straal-s);background:var(--fout-bg);color:var(--fout);font-size:12.5px;overflow-wrap:anywhere;max-height:140px;overflow:auto}
 .res-knoppen{display:flex;gap:8px;flex-wrap:wrap}
 
-/* ---------- PowerShell-venster ---------- */
+/* ---------- vensters (instellingen en PowerShell) ---------- */
 dialog.modal{border:0;padding:0;border-radius:20px;box-shadow:var(--schaduw-modal);width:min(780px,calc(100vw - 32px));max-height:calc(100vh - 32px);color:var(--tekst);background:var(--wit)}
+dialog.modal.smal{width:min(620px,calc(100vw - 32px))}
 dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .modal-lijf{padding:22px 24px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
 .modal-kop{display:flex;gap:12px;align-items:flex-start}
@@ -317,41 +321,35 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
 .modal-icoon{width:36px;height:36px;border-radius:10px;background:var(--navy);color:var(--geel);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .stappenlijst{padding-left:20px;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
 .code{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--navy);color:var(--creme);border-radius:var(--straal-m);padding:16px 18px;white-space:pre;overflow:auto;margin:0;max-height:330px;tab-size:2}
-.modal-knoppen{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal-knoppen{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.modal-knoppen .links-uit{margin-right:auto}
 
 /* ---------- smaller scherm ---------- */
 @media (max-width:1099px){
   .pagina{padding-bottom:48px}
   .kolommen{grid-template-columns:minmax(0,1fr)}
-  .rechts{position:static;height:auto;overflow:visible}
-  .verkenner{flex:none;height:var(--verkenner-tablet)}
-}
-@media (max-width:860px){
-  .vk-kolommen,.vk-rij{grid-template-columns:minmax(0,1fr) auto}
-  .vk-type{display:none}
+  .rechts{position:static;max-height:none;overflow:visible}
 }
 @media (max-width:699px){
   :root{--pagina-rand:16px;--kaart-pad:16px;--gat:14px}
   .merk-sub{display:none}
   .paginakop h1{font-size:21px}
-  .verkenner{height:auto;min-height:0}
-  .vk-lijf{display:block}
-  .vk-boom{display:none}
-  .vk-rijen{overflow:visible}
-  .vk-rij{min-height:44px}
-  .vk-titel{flex-wrap:wrap}
-  .actiebalk{padding:14px 16px}
-  .actie-knoppen{width:100%}
-  .actie-knoppen .knop{flex:1 1 auto}
+  .verbinding{max-width:52%}
+  .verbinding .tandwiel-tekst{display:none}
+  .ctl-kop{padding-left:16px}
+  .ctl-lijf{padding:14px 16px 16px}
   .koppeling{flex-wrap:wrap}
   .koppeling-knoppen{width:100%;justify-content:flex-start;padding-left:48px}
   .modal-lijf{padding:18px 16px}
   .modal-knoppen .knop{flex:1 1 auto}
+  .modal-knoppen .links-uit{margin-right:0}
   .rij2.mobiel-onder{grid-template-columns:1fr}
+  .verbind-balk .knop{flex:1 1 auto}
 }
 @media (max-width:400px){
   .keuze{padding:12px}
   .seg button{padding:7px 10px}
+  .verbinding .verbinding-tekst{max-width:96px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -359,7 +357,7 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
 <body>
 <header class="kopbalk">
   <div class="merk"><span class="logo" id="logo"></span><span>Mappenstructuur</span><span class="merk-sub">Dossiermappen aanmaken</span></div>
-  <span class="verbinding" id="verbinding" role="status"><i></i><span>Geen werkmap</span></span>
+  <button type="button" class="verbinding" id="verbinding" title="Instellingen"><i></i><span class="verbinding-tekst" id="verbindingTekst">Laden…</span><span class="tandwiel"><span data-icoon="tandwiel"></span><span class="tandwiel-tekst">Instellingen</span></span></button>
 </header>
 
 <main class="pagina">
@@ -367,38 +365,10 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
     <div class="links">
       <div class="paginakop">
         <h1>Nieuwe dossiermappen</h1>
-        <p>Vul de stappen in en loop het voorbeeld na. Er gebeurt niets tot je op <b>Mappen aanmaken</b> klikt.</p>
+        <p>Vul de stappen in en kijk bij <b>Controle</b> waar de mappen komen. Er gebeurt niets tot je op <b>Mappen aanmaken</b> klikt.</p>
       </div>
 
-      <section class="kaart stap" id="kaartSchijf" aria-labelledby="kopSchijf">
-        <div class="schijf-kort" id="schijfKort" hidden>
-          <span class="koppeling-icoon" data-icoon="schijf"></span>
-          <div class="koppeling-tekst"><span class="kop">Schijf <span class="chip c-goed">Verbonden</span></span><b id="kortWerkmap"></b><span class="zacht" id="kortSjabloon"></span></div>
-          <button type="button" class="knop knop-wit knop-s" id="knopSchijfOpen">Wijzigen</button>
-        </div>
-        <div id="schijfVol">
-        <header class="stap-kop">
-          <span class="nr nr-icoon" data-icoon="schijf"></span>
-          <div><h2 id="kopSchijf">Schijf</h2><p>Waar de mappen komen, en waar het sjabloon met de standaard submappen staat.</p></div>
-          <button type="button" class="knop knop-tekst knop-s kop-knop" id="knopSchijfDicht" hidden>Klaar</button>
-        </header>
-        <div class="verbind-balk" id="verbindBalk" hidden>
-          <span data-icoon="info"></span>
-          <span class="verbind-tekst" id="verbindTekst"></span>
-          <button type="button" class="knop knop-geel knop-s" data-verbind>Verbinden</button>
-        </div>
-        <div class="koppeling" id="rijWerkmap"></div>
-        <div class="koppeling" id="rijSjabloon"></div>
-        <details class="paden" id="paden">
-          <summary><span data-icoon="pijl"></span><span>Volledige paden <span class="zacht">(voor de adresbalk en het PowerShell-script)</span></span></summary>
-          <div class="paden-velden">
-            <label class="veld"><span class="label">Werkmap</span><input class="inp" id="padWerkmap" placeholder="Bijv. T:\Taxaties" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadWerkmap"></span></label>
-            <label class="veld"><span class="label">Sjabloonmap</span><input class="inp" id="padSjabloon" placeholder="Bijv. T:\Sjablonen\Mappenstructuur" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadSjabloon"></span></label>
-            <p class="hint">De browser laat om veiligheidsredenen niet zien waar een gekozen map precies staat. Vul het pad daarom één keer zelf in; deze browser onthoudt het.</p>
-          </div>
-        </details>
-        </div>
-      </section>
+      <div class="verbind-balk" id="verbindBalk" role="status" hidden></div>
 
       <section class="kaart stap" id="stapSoort" aria-labelledby="kopSoort">
         <header class="stap-kop">
@@ -418,7 +388,7 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
       <section class="kaart stap wacht" id="stapKlant" aria-labelledby="kopKlant">
         <header class="stap-kop">
           <span class="nr"><span class="cijfer">2</span><span class="vinkje" data-icoon="vink"></span></span>
-          <div><h2 id="kopKlant">Opdrachtgever</h2><p>Kies een bestaande map of typ een nieuwe naam.</p></div>
+          <div><h2 id="kopKlant">Opdrachtgever</h2><p>Kies een bestaande opdrachtgever uit de lijst, of typ een nieuwe naam.</p></div>
         </header>
         <div class="veld">
           <label class="label" for="invKlant">Naam opdrachtgever</label>
@@ -428,6 +398,8 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
           </div>
           <p class="melding" id="meldKlant" aria-live="polite"></p>
         </div>
+        <div class="lijkt-op" id="lijktOpKlant" hidden></div>
+        <label class="bevestig" id="bevestigKlant" hidden><input type="checkbox" id="vinkNieuweKlant"><span>Ja, dit is echt een <b>nieuwe opdrachtgever</b>. Maak de map <b id="bevestigNaam"></b> aan.</span></label>
       </section>
 
       <section class="kaart stap wacht" id="stapPortefeuille" aria-labelledby="kopPortefeuille" hidden>
@@ -443,6 +415,7 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
           </div>
           <p class="melding" id="meldPortefeuille" aria-live="polite"></p>
         </div>
+        <div class="lijkt-op" id="lijktOpPortefeuille" hidden></div>
       </section>
 
       <section class="kaart stap wacht" id="stapNummers" aria-labelledby="kopNummers">
@@ -479,40 +452,62 @@ dialog.modal::backdrop{background:var(--donker-glas);-webkit-backdrop-filter:blu
 
     <div class="rechts">
       <section class="kaart resultaat" id="resultaat" aria-live="polite" hidden></section>
-      <div class="meldingen" id="meldingen"></div>
-      <section class="kaart verkenner" id="verkenner" aria-label="Voorbeeld in de verkenner">
-        <div class="vk-titel"><span class="vk-titel-naam"><span data-icoon="map"></span>Voorbeeld</span><span class="vk-samenvatting" id="vkSamenvatting"></span></div>
-        <div class="vk-balk">
-          <button type="button" class="vk-knop" id="vkTerug" aria-label="Terug" title="Terug" data-icoon="terug" disabled></button>
-          <button type="button" class="vk-knop" id="vkOmhoog" aria-label="Map omhoog" title="Map omhoog" data-icoon="omhoog" disabled></button>
-          <button type="button" class="vk-knop" id="vkVervers" aria-label="Vernieuwen" title="Opnieuw lezen van de schijf" data-icoon="ververs"></button>
-          <nav class="vk-adres" id="vkAdres" aria-label="Adresbalk"></nav>
-        </div>
-        <div class="vk-leeg" id="vkLeeg">
-          <span data-icoon="mapGroot"></span>
-          <h3>Hier verschijnt het voorbeeld</h3>
-          <p>Kies eerst de soort opdracht. Je ziet dan meteen welke mappen er komen, en je kunt erdoorheen klikken zoals in de verkenner.</p>
-        </div>
-        <div class="vk-lijf" id="vkLijf" hidden>
-          <nav class="vk-boom" id="vkBoom" role="tree" aria-label="Mappenboom"></nav>
-          <div class="vk-inhoud">
-            <div class="vk-kolommen" aria-hidden="true"><span>Naam</span><span>Status</span><span class="vk-type">Type</span></div>
-            <div class="vk-rijen" id="vkRijen"></div>
+      <section class="kaart controle" id="controle" aria-labelledby="kopControle">
+        <header class="ctl-kop">
+          <div><h2 id="kopControle">Controle</h2><p>Hier komen de mappen terecht.</p></div>
+          <button type="button" class="ikoon-knop" id="knopVervers" aria-label="Opnieuw controleren" title="Opnieuw kijken wat er op de schijf staat" data-icoon="ververs"></button>
+        </header>
+        <div class="ctl-lijf">
+          <div id="ctlInhoud"></div>
+          <details class="ctl-details" id="ctlSubmappen" hidden>
+            <summary><span data-icoon="pijl"></span><span id="ctlSubmappenKop">Bekijk de submappen</span></summary>
+            <div class="ctl-submappen" id="ctlSubmappenInhoud"></div>
+          </details>
+          <div class="meldingen" id="meldingen"></div>
+          <div class="ctl-actie">
+            <div class="actie-tekst"><b id="actieTitel">Nog niets om te maken</b><span id="actieSub">Begin bij stap 1: kies de soort opdracht.</span></div>
+            <button type="button" class="knop knop-geel knop-start" id="knopStart" disabled>Mappen aanmaken</button>
+            <div class="voortgang" id="voortgang" hidden><i></i></div>
+            <button type="button" class="knop knop-wit" id="knopPs" hidden disabled><span data-icoon="terminal"></span>PowerShell-script</button>
           </div>
         </div>
-        <div class="vk-status" id="vkStatus"></div>
-      </section>
-      <section class="kaart actiebalk" id="actiebalk">
-        <div class="actie-tekst"><b id="actieTitel">Nog niets om te maken</b><span id="actieSub">Begin bij stap 1: kies de soort opdracht.</span></div>
-        <div class="actie-knoppen">
-          <button type="button" class="knop knop-wit" id="knopPs" disabled><span data-icoon="terminal"></span>PowerShell-script</button>
-          <button type="button" class="knop knop-geel knop-l" id="knopStart" disabled>Mappen aanmaken</button>
-        </div>
-        <div class="voortgang" id="voortgang" hidden><i></i></div>
       </section>
     </div>
   </div>
 </main>
+
+<dialog class="modal smal" id="dlgSchijf" aria-labelledby="dlgSchijfTitel">
+  <div class="modal-lijf">
+    <div class="modal-kop">
+      <span class="modal-icoon" data-icoon="schijf"></span>
+      <div><h2 id="dlgSchijfTitel">Instellingen</h2><p class="zacht" id="dlgSchijfSub">Met welke mappen deze app werkt. Dit hoef je normaal maar één keer in te stellen.</p></div>
+      <button type="button" class="knop knop-tekst knop-s sluit" id="knopSchijfSluit" aria-label="Sluiten">✕</button>
+    </div>
+    <div class="welkom" id="schijfWelkom" hidden>
+      <b>Welkom! Koppel eerst één keer de schijf.</b>
+      <ol>
+        <li>Klik hieronder op <b>Map kiezen…</b></li>
+        <li>Ga in het venster naar de map die erboven staat en klik op <b>Map selecteren</b>.</li>
+        <li>Sta toe dat deze pagina de map mag bewerken.</li>
+      </ol>
+      <span class="zacht">Daarna onthoudt deze browser het. De volgende keer verbindt de app vanzelf.</span>
+    </div>
+    <div class="koppeling" id="rijWerkmap"></div>
+    <div class="koppeling" id="rijSjabloon"></div>
+    <details class="paden" id="paden">
+      <summary><span data-icoon="pijl"></span><span>Paden aanpassen <span class="zacht">(bijvoorbeeld bij een nieuw jaar)</span></span></summary>
+      <div class="paden-velden">
+        <label class="veld"><span class="label">Werkmap (met alle opdrachtgevers)</span><input class="inp" id="padWerkmap" placeholder="T:\Dossiers\2026" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadWerkmap"></span></label>
+        <label class="veld"><span class="label">Sjabloonmap (met “enkel object” en “portefeuille”)</span><input class="inp" id="padSjabloon" placeholder="T:\Dossiers\2026\01. Dossier voorbeeld" spellcheck="false" autocomplete="off"><span class="melding" id="meldPadSjabloon"></span></label>
+        <p class="hint">Na het aanpassen van de werkmap: klik bij Werkmap op <b>Andere map…</b> en kies de nieuwe map. Staat de sjabloonmap in de werkmap, dan vindt de app hem vanzelf.</p>
+      </div>
+    </details>
+    <div class="modal-knoppen">
+      <button type="button" class="knop knop-tekst links-uit" id="knopPsInst"><span data-icoon="terminal"></span>PowerShell-script</button>
+      <button type="button" class="knop knop-geel" id="knopSchijfKlaar">Klaar</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog class="modal" id="dlgPs" aria-labelledby="dlgPsTitel">
   <div class="modal-lijf">
@@ -586,6 +581,7 @@ const ICOON = {
   fout: svg('<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>', 18, 2),
   goed: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>', 18, 2),
   vinkGroot: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18, 2.6),
+  tandwiel: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 15, 1.9),
   map: icoonMap(16),
   mapGroot: icoonMap(46),
 };
@@ -596,17 +592,13 @@ function icoonBestand(ext) {
   return `<svg class="ic-bestand ${soort}" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="blad" d="M6.5 2.75h7.4l5.35 5.35V20a1.25 1.25 0 0 1-1.25 1.25h-11.5A1.25 1.25 0 0 1 5.25 20V4A1.25 1.25 0 0 1 6.5 2.75z"/><path class="vouw" d="M13.75 2.9v4.5c0 .55.45 1 1 1h4.4"/><rect class="etiket" x="2.25" y="10.75" width="11.5" height="7.5" rx="1.6"/><text x="8" y="16.55" text-anchor="middle"${maat}>${tekst}</text></svg>`;
 }
 const extensie = naam => { const i = naam.lastIndexOf('.'); return i > 0 ? naam.slice(i + 1).toLowerCase() : ''; };
-function typeNaam(knoop) {
-  if (knoop.status === 'conflict') return 'Bestand met deze naam';
-  if (knoop.soort === 'map') return 'Bestandsmap';
-  const ext = extensie(knoop.naam);
-  return ({ xlsx: 'Excel-werkblad', xlsm: 'Excel-werkblad', xls: 'Excel-werkblad', csv: 'CSV-bestand', docx: 'Word-document', docm: 'Word-document', doc: 'Word-document', dotx: 'Word-sjabloon', pdf: 'PDF-document', pptx: 'PowerPoint', msg: 'Outlook-bericht', txt: 'Tekstbestand' })[ext] || (ext ? ext.toUpperCase() + '-bestand' : 'Bestand');
-}
-const grootteTekst = b => `${getal(Math.max(1, Math.ceil((b || 0) / 1024)))} kB`;
 
 /* ---------- Instellingen (alleen in deze browser) ---------- */
 const INSTELLINGEN_SLEUTEL = 'mappenstructuur.instellingen';
-const instellingen = Object.assign({ padWerkmap: '', padSjabloon: '', wijze: 'lijst' }, leesOpgeslagen());
+// Waar de mappen standaard staan. Bij een nieuw jaar pas je dit aan in Instellingen › Paden aanpassen.
+const STANDAARD_PADEN = { padWerkmap: 'T:\\Dossiers\\2026', padSjabloon: 'T:\\Dossiers\\2026\\01. Dossier voorbeeld' };
+const instellingen = Object.assign({ padWerkmap: '', padSjabloon: '', wijze: 'lijst', sjabloonRelatief: null }, leesOpgeslagen());
+for (const sleutel of ['padWerkmap', 'padSjabloon']) if (!String(instellingen[sleutel] || '').trim()) instellingen[sleutel] = STANDAARD_PADEN[sleutel];
 function leesOpgeslagen() { try { return JSON.parse(localStorage.getItem(INSTELLINGEN_SLEUTEL) || '{}') || {}; } catch { return {}; } }
 function bewaarInstellingen() { try { localStorage.setItem(INSTELLINGEN_SLEUTEL, JSON.stringify(instellingen)); } catch {} }
 
@@ -634,19 +626,29 @@ async function haalMap(sleutel) {
     return h;
   } catch { return null; }
 }
+async function vergeetMap(sleutel) {
+  try {
+    const db = await openDb();
+    await new Promise((ok, mis) => { const tx = db.transaction('mappen', 'readwrite'); tx.objectStore('mappen').delete(sleutel); tx.oncomplete = ok; tx.onerror = () => mis(tx.error); });
+    db.close();
+  } catch {}
+}
 
 /* ---------- Toestand ---------- */
 const staat = {
   soort: null,                                        // 'object' of 'portefeuille'
   wijze: instellingen.wijze === 'reeks' ? 'reeks' : 'lijst',
-  werkmap: null,                                      // { handle, naam, verbonden, klanten, fout }
-  sjabloon: null,                                     // { handle, naam, verbonden, object, portefeuille, dossier, namen, fout }
+  werkmap: null,                                      // { handle, naam, verbonden, mappen, fout }
+  sjabloon: null,                                     // { handle, naam, verbonden, bron: 'werkmap'|'eigen', rel, object, portefeuille, dossier, namen, fout }
   formulier: null, plan: null, totaal: null, compleet: false,
   bezig: false, generatie: 0, laatsteRun: null, controleFout: '', klaarVoor: null,
-  schijfOpen: false,                                  // Schijf-kaart uitgeklapt, ook als alles verbonden is
+  hersteld: false,                                    // opgeslagen koppelingen zijn opgehaald
+  bevestigdeKlant: '',                                // naam (klein) waarvoor "ja, nieuwe opdrachtgever" is aangevinkt
 };
 const lijstCache = new Map();                          // pad → inhoud van een bestaande map
-const vk = { pad: [], terug: [], open: new Set(['']), paden: [], volg: true };  // verkenner; volg = meelopen met het formulier tot je zelf klikt
+const RE_OBJECT = /^(enkel|los)\s*object(en)?$/i;
+const RE_PORTEFEUILLE = /^(portefeuille|portfolio)s?$/i;
+const RE_DOSSIER = /^dossier\s*(nummer|nr\.?)$/i;
 
 const modus = wat => wat === 'werkmap' ? 'readwrite' : 'read';
 const verborgen = naam => /^[.~$]/.test(naam) || /^(desktop\.ini|thumbs\.db|system volume information)$/i.test(naam);
@@ -657,26 +659,50 @@ function foutTekst(e) {
 }
 
 /* ---------- Paden voor weergave en PowerShell ---------- */
-function basisPad(wat = 'werkmap') {
-  let p = String(wat === 'werkmap' ? instellingen.padWerkmap : instellingen.padSjabloon).trim().replace(/^"(.*)"$/, '$1').replace(/[\\/]+$/, '');
+function netPad(waarde) {
+  let p = String(waarde || '').trim().replace(/^"(.*)"$/, '$1').replace(/[\\/]+$/, '');
   if (/^[a-z]:$/i.test(p)) p += '\\';
   return p;
 }
+const basisPad = (wat = 'werkmap') => netPad(wat === 'werkmap' ? instellingen.padWerkmap : instellingen.padSjabloon);
+const laatsteDeel = pad => pad.split(/[\\/]/).filter(Boolean).pop() || '';
 function werkmapWeergave(lang) {
   const pad = basisPad();
   const naam = staat.werkmap?.naam && !/^[\\/]?$/.test(staat.werkmap.naam) ? staat.werkmap.naam : '';
   if (lang) return pad || naam || 'Werkmap';
-  return naam || (pad ? pad.split(/[\\/]/).filter(Boolean).pop() || pad : 'Werkmap');
+  return naam || (pad ? laatsteDeel(pad) || pad : 'Werkmap');
 }
 function volledigPad(pad) {
   const basis = (basisPad() || werkmapWeergave(false)).replace(/\\$/, '');
   return [basis, ...pad].join('\\');
 }
+// Klopt de gekozen map met het pad uit de instellingen? (De browser laat het echte pad niet zien, alleen de naam.)
 function padWaarschuwing(wat) {
   const s = staat[wat], pad = basisPad(wat);
-  if (!s || !pad || /^[a-z]:\\$/i.test(pad) || /^\\\\[^\\]+\\[^\\]+$/.test(pad) || /^[\\/]?$/.test(s.naam)) return '';
-  const laatste = pad.split(/[\\/]/).filter(Boolean).pop() || '';
-  return klein(laatste) === klein(s.naam) ? '' : `Let op: dit pad eindigt niet op de gekozen map “${s.naam}”.`;
+  if (!s?.handle || !pad || /^[a-z]:\\$/i.test(pad) || /^\\\\[^\\]+\\[^\\]+$/.test(pad) || /^[\\/]?$/.test(s.naam)) return '';
+  return klein(laatsteDeel(pad)) === klein(s.naam) ? '' : `De gekozen map heet “${s.naam}”, maar volgens de instellingen hoort het ${pad} te zijn.`;
+}
+// Staat de sjabloonmap volgens de paden ín de werkmap? Dan de mapnamen ertussen, bijv. ['01. Dossier voorbeeld']
+function sjabloonPadInWerkmap() {
+  const w = basisPad('werkmap').replace(/\\$/, ''), s = basisPad('sjabloon');
+  if (!w || !s || !klein(s).startsWith(klein(w) + '\\')) return null;
+  const rest = s.slice(w.length + 1).split(/[\\/]/).filter(Boolean);
+  return rest.length ? rest : null;
+}
+// Pad aanpassen; schuift de sjabloonmap mee als die in de werkmap staat (bijv. 2026 → 2027)
+function zetPad(sleutel, waarde) {
+  if (sleutel === 'padWerkmap') {
+    const oud = basisPad('werkmap').replace(/\\$/, ''), sj = basisPad('sjabloon');
+    if (oud && klein(sj).startsWith(klein(oud) + '\\')) instellingen.padSjabloon = netPad(waarde).replace(/\\$/, '') + sj.slice(oud.length);
+  }
+  instellingen[sleutel] = waarde;
+  bewaarInstellingen();
+  zetPadVelden(sleutel);
+}
+function zetPadVelden(behalve) {
+  for (const [id, sleutel] of [['padWerkmap', 'padWerkmap'], ['padSjabloon', 'padSjabloon'], ['dlgPadWerkmap', 'padWerkmap'], ['dlgPadSjabloon', 'padSjabloon']]) {
+    if (document.activeElement !== $(id)) $(id).value = instellingen[sleutel];
+  }
 }
 
 /* ---------- Mappen kiezen en verbinden ---------- */
@@ -697,16 +723,30 @@ async function kiesMap(wat) {
       return;
     }
   }
+  if (wat === 'sjabloon' && staat.werkmap?.verbonden) {
+    // Staat de gekozen sjabloonmap in de werkmap? Dan hoeft de browser er geen aparte toestemming voor te vragen.
+    let rel = null;
+    try { rel = await staat.werkmap.handle.resolve(handle); } catch {}
+    if (rel?.length) {
+      await vergeetMap('sjabloon');
+      instellingen.sjabloonRelatief = rel;
+      instellingen.padSjabloon = [basisPad('werkmap').replace(/\\$/, ''), ...rel].join('\\');
+      bewaarInstellingen(); zetPadVelden();
+      await koppel('sjabloon', handle, { bron: 'werkmap', rel });
+      return;
+    }
+  }
+  if (wat === 'sjabloon') { instellingen.sjabloonRelatief = null; bewaarInstellingen(); }
   await bewaarMap(wat, handle);
   await koppel(wat, handle);
 }
 function meldSchijfFout(wat, tekst) {
   if (staat[wat]) staat[wat].fout = tekst;
-  else staat[wat] = { handle: null, naam: '', verbonden: false, fout: tekst };
+  else staat[wat] = { handle: null, naam: '', verbonden: false, fout: tekst, mappen: [] };
   tekenSchijf();
 }
-async function koppel(wat, handle) {
-  staat[wat] = { handle, naam: handle.name, verbonden: true, fout: '', klanten: [] };
+async function koppel(wat, handle, extra = {}) {
+  staat[wat] = { handle, naam: handle.name, verbonden: true, fout: '', mappen: [], ...(wat === 'sjabloon' ? { bron: 'eigen' } : {}), ...extra };
   lijstCache.clear();
   try {
     if (wat === 'werkmap') await leesWerkmap();
@@ -715,40 +755,88 @@ async function koppel(wat, handle) {
     staat[wat].fout = `Lezen lukte niet: ${foutTekst(e)}`;
     if (e.name === 'NotAllowedError') staat[wat].verbonden = false;
   }
+  // De sjabloonmap staat normaal in de werkmap: zoek hem daar zelf op
+  if (wat === 'werkmap' && staat.werkmap.verbonden && staat.sjabloon?.bron !== 'eigen') await sjabloonUitWerkmap();
   tekenSchijf();
   vernieuw(true);
 }
-async function herstelKoppelingen() {
-  if (!KAN_SCHRIJVEN) return;
-  for (const wat of ['werkmap', 'sjabloon']) {
-    const handle = await haalMap(wat);
-    if (!handle) continue;
-    let toestemming = 'prompt';
-    try { toestemming = await handle.queryPermission({ mode: modus(wat) }); } catch {}
-    if (toestemming === 'granted') await koppel(wat, handle);
-    else staat[wat] = { handle, naam: handle.name, verbonden: false, fout: '', klanten: [] };
-  }
-  tekenSchijf();
-  vernieuw(true);
+async function lijktOpSjabloon(dir) {
+  for await (const [naam, h] of dir.entries()) if (h.kind === 'directory' && (RE_OBJECT.test(naam.trim()) || RE_PORTEFEUILLE.test(naam.trim()))) return true;
+  return false;
 }
-// Eén klik verbindt beide mappen: eerst alle toestemmingen vragen (snel achter elkaar), daarna pas lezen
-async function verbindAlles() {
-  if (staat.bezig) return;
-  const teDoen = ['werkmap', 'sjabloon'].filter(wat => staat[wat]?.handle && !staat[wat].verbonden);
-  const gelukt = [];
-  for (const wat of teDoen) {
-    const s = staat[wat];
+async function zoekSjabloonInWerkmap() {
+  const wm = staat.werkmap;
+  if (!wm?.verbonden) return null;
+  const kandidaten = [];
+  const uitPad = sjabloonPadInWerkmap();
+  if (uitPad) kandidaten.push(uitPad);
+  if (Array.isArray(instellingen.sjabloonRelatief) && instellingen.sjabloonRelatief.length) kandidaten.push(instellingen.sjabloonRelatief);
+  for (const naam of wm.mappen) if (/voorbeeld|sjabloon|template/i.test(naam)) kandidaten.push([naam]);
+  for (const rel of kandidaten) {
     try {
-      if (await s.handle.requestPermission({ mode: modus(wat) }) === 'granted') { s.fout = ''; gelukt.push(wat); }
-      else { s.fout = 'Geen toestemming gekregen. Klik nog eens op Verbinden en kies Toestaan.'; break; }
-    } catch (e) {
-      s.fout = e.name === 'NotFoundError' ? 'Deze map bestaat niet meer. Kies de map opnieuw.'
-        : e.name === 'SecurityError' ? 'Klik nog eens op Verbinden om ook deze map te verbinden.'
-        : `Verbinden lukte niet: ${foutTekst(e)}`;
-      break;
-    }
+      let d = wm.handle;
+      const echt = [];
+      for (const n of rel) { d = await d.getDirectoryHandle(n); echt.push(d.name); }
+      if (await lijktOpSjabloon(d)) return { handle: d, rel: echt };
+    } catch {}
   }
-  for (const wat of gelukt) await koppel(wat, staat[wat].handle);
+  return null;
+}
+async function sjabloonUitWerkmap() {
+  const r = await zoekSjabloonInWerkmap();
+  if (!r) { if (staat.sjabloon?.bron === 'werkmap') staat.sjabloon = null; return; }
+  staat.sjabloon = { handle: r.handle, naam: r.handle.name, verbonden: true, fout: '', bron: 'werkmap', rel: r.rel };
+  try { await leesSjabloon(); } catch (e) { staat.sjabloon.fout = `Lezen lukte niet: ${foutTekst(e)}`; }
+  instellingen.sjabloonRelatief = r.rel;
+  const wp = basisPad('werkmap');
+  if (wp && !padWaarschuwing('werkmap')) instellingen.padSjabloon = [wp.replace(/\\$/, ''), ...r.rel].join('\\');
+  bewaarInstellingen();
+  zetPadVelden();
+}
+async function heeftToestemming(handle, mode) {
+  try { return await handle.queryPermission({ mode }) === 'granted'; } catch { return false; }
+}
+// Bij het openen: wat eerder gekozen is meteen weer gebruiken. Chrome vraagt na een herstart soms om één klik toestemming.
+async function herstelKoppelingen() {
+  if (!KAN_SCHRIJVEN) { staat.hersteld = true; tekenSchijf(); return; }
+  const wmH = await haalMap('werkmap'), sjH = await haalMap('sjabloon');
+  if (sjH) {
+    if (await heeftToestemming(sjH, 'read')) await koppel('sjabloon', sjH);
+    else staat.sjabloon = { handle: sjH, naam: sjH.name, verbonden: false, fout: '', bron: 'eigen' };
+  }
+  if (wmH) {
+    if (await heeftToestemming(wmH, 'readwrite')) await koppel('werkmap', wmH);
+    else staat.werkmap = { handle: wmH, naam: wmH.name, verbonden: false, fout: '', mappen: [] };
+  }
+  staat.hersteld = true;
+  tekenSchijf();
+  vernieuw(true);
+  if (!wmH) openInstellingen(true);
+}
+const moetVerbinden = () => KAN_SCHRIJVEN && ['werkmap', 'sjabloon'].some(wat => staat[wat]?.handle && !staat[wat].verbonden);
+// Eén klik verbindt alles: eerst de toestemmingen vragen (snel achter elkaar), daarna pas lezen
+let verbindtNu = false;
+async function verbindAlles() {
+  if (staat.bezig || verbindtNu) return;
+  verbindtNu = true;
+  try {
+    const teDoen = ['werkmap', 'sjabloon'].filter(wat => staat[wat]?.handle && !staat[wat].verbonden);
+    const gelukt = [];
+    for (const wat of teDoen) {
+      const s = staat[wat];
+      try {
+        if (await s.handle.requestPermission({ mode: modus(wat) }) === 'granted') { s.fout = ''; gelukt.push(wat); }
+        else { s.fout = 'Geen toestemming gekregen. Klik nog eens op Verbinden en kies Toestaan.'; break; }
+      } catch (e) {
+        s.fout = e.name === 'NotFoundError' ? 'Deze map bestaat niet meer. Kies de map opnieuw in Instellingen.'
+          : e.name === 'SecurityError' ? 'Klik nog eens op Verbinden.'
+          : `Verbinden lukte niet: ${foutTekst(e)}`;
+        break;
+      }
+    }
+    // eerst een eigen sjabloonmap, dan de werkmap (die zoekt anders zelf een sjabloon)
+    for (const wat of ['sjabloon', 'werkmap']) if (gelukt.includes(wat)) await koppel(wat, staat[wat].handle, wat === 'sjabloon' ? { bron: 'eigen' } : {});
+  } finally { verbindtNu = false; }
   tekenSchijf();
 }
 
@@ -766,8 +854,17 @@ async function leesNamen(dir, pad, vers) {
 async function leesWerkmap() {
   const wm = staat.werkmap;
   const lijst = await leesNamen(wm.handle, [], true);
-  wm.klanten = [...lijst.values()].filter(e => e.soort === 'map').map(e => e.naam).sort(natuurlijk);
+  wm.mappen = [...lijst.values()].filter(e => e.soort === 'map').map(e => e.naam).sort(natuurlijk);
 }
+// De opdrachtgevers: alle mappen in de werkmap, behalve de sjabloonmap
+function sjabloonMapInWerkmap() { const sj = staat.sjabloon; return sj?.bron === 'werkmap' && sj.rel?.length ? klein(sj.rel[0]) : ''; }
+function klantNamen() {
+  const wm = staat.werkmap;
+  if (!wm?.verbonden) return [];
+  const sjabloonMap = sjabloonMapInWerkmap();
+  return wm.mappen.filter(n => klein(n) !== sjabloonMap);
+}
+const klantBestaat = naam => klantNamen().some(n => klein(n) === klein(naam));
 const sorteerKinderen = lijst => lijst.sort((a, b) => (a.soort === b.soort ? 0 : a.soort === 'map' ? -1 : 1) || natuurlijk(a.naam, b.naam));
 async function leesBoom(dir, teller) {
   const kinderen = [];
@@ -790,17 +887,30 @@ async function leesSjabloon() {
   for await (const [naam, h] of sj.handle.entries()) if (h.kind === 'directory') top.push([naam, h]);
   const zoek = re => top.find(([naam]) => re.test(naam.trim()));
   const teller = { n: 0 };
-  const obj = zoek(/^(enkel|los)\s*object(en)?$/i);
-  const pf = zoek(/^(portefeuille|portfolio)s?$/i);
+  const obj = zoek(RE_OBJECT);
+  const pf = zoek(RE_PORTEFEUILLE);
   if (obj) { sj.namen.object = obj[0]; sj.object = await leesBoom(obj[1], teller); }
   if (pf) {
     sj.namen.portefeuille = pf[0];
     const inhoud = await leesBoom(pf[1], teller);
-    const i = inhoud.findIndex(k => k.soort === 'map' && /^dossier\s*(nummer|nr\.?)$/i.test(k.naam.trim()));
+    const i = inhoud.findIndex(k => k.soort === 'map' && RE_DOSSIER.test(k.naam.trim()));
     if (i >= 0) { sj.namen.dossier = inhoud[i].naam; sj.dossier = inhoud[i].kinderen; inhoud.splice(i, 1); }
     sj.portefeuille = inhoud;
   }
   if (!obj && !pf) sj.fout = 'Hier staan geen mappen “enkel object” en “portefeuille”. Kies de map waar die twee in staan.';
+}
+// Wat is er mis met de schijf? Leeg = alles in orde.
+function sjabloonProbleem() {
+  const sj = staat.sjabloon;
+  if (!KAN_SCHRIJVEN || !staat.werkmap?.verbonden) return '';
+  if (!sj?.handle) return `De sjabloonmap is niet gevonden. Verwacht: ${basisPad('sjabloon') || 'een map met “enkel object” en “portefeuille”'}.`;
+  if (!sj.verbonden) return 'De sjabloonmap is nog niet verbonden.';
+  if (sj.fout) return sj.fout;
+  const mist = [];
+  if (!sj.object) mist.push('“enkel object”');
+  if (!sj.portefeuille) mist.push('“portefeuille”');
+  else if (!sj.dossier) mist.push('“portefeuille\\Dossiernummer”');
+  return mist.length ? `In de sjabloonmap ontbreekt ${mist.join(' en ')}.` : '';
 }
 function telBoom(kinderen) {
   let mappen = 0, bestanden = 0;
@@ -816,6 +926,7 @@ async function verversAlles() {
     try { s.fout = ''; if (wat === 'werkmap') await leesWerkmap(); else await leesSjabloon(); }
     catch (e) { s.fout = `Lezen lukte niet: ${foutTekst(e)}`; if (e.name === 'NotAllowedError' || e.name === 'NotFoundError') s.verbonden = false; }
   }
+  if (staat.werkmap?.verbonden && !staat.sjabloon) await sjabloonUitWerkmap();
   tekenSchijf();
   await vernieuwNu();
 }
@@ -889,12 +1000,43 @@ function leesNummers() {
 function leesFormulier() {
   const klant = controleerNaam($('invKlant').value);
   const portefeuille = controleerNaam($('invPortefeuille').value);
-  const wm = staat.werkmap;
-  if (klant.naam && !klant.fout && wm?.verbonden) {
-    const echt = wm.klanten.find(n => klein(n) === klein(klant.naam));
+  if (klant.naam && !klant.fout && klein(klant.naam) === sjabloonMapInWerkmap()) klant.fout = 'Dit is de sjabloonmap, geen opdrachtgever.';
+  if (klant.naam && !klant.fout) {
+    const echt = klantNamen().find(n => klein(n) === klein(klant.naam));
     if (echt) klant.naam = echt;
   }
   return { klant, portefeuille, nummers: staat.soort ? leesNummers() : { nummers: [], leeg: true } };
+}
+// Nieuwe opdrachtgever? Dan eerst een vinkje, zodat een typfout niet stilletjes een nieuwe klantmap wordt.
+const moetKlantBevestigen = f => !!staat.werkmap?.verbonden && !!f.klant.naam && !f.klant.fout && !klantBestaat(f.klant.naam);
+const klantBevestigd = f => !moetKlantBevestigen(f) || staat.bevestigdeKlant === klein(f.klant.naam);
+// Lijkt een nieuwe naam op een bestaande? Bijv. "Bakker Vastgoed B.V." en "Bakker Vastgoed BV".
+const kernNaam = n => zoekvorm(n).replace(/\b(b\s?\.?\s?v|n\s?\.?\s?v|v\s?\.?\s?o\s?\.?\s?f|c\s?\.?\s?v)\b\.?/g, ' ').replace(/[^a-z0-9]/g, '');
+function afstand(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  let vorige = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const rij = [i];
+    for (let j = 1; j <= b.length; j++) rij[j] = Math.min(vorige[j] + 1, rij[j - 1] + 1, vorige[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    vorige = rij;
+  }
+  return vorige[b.length];
+}
+function lijktOp(naam, lijst) {
+  const k = kernNaam(naam);
+  if (k.length < 3) return [];
+  const treffers = [];
+  for (const n of lijst) {
+    if (klein(n) === klein(naam)) return [];
+    const kn = kernNaam(n);
+    if (!kn) continue;
+    let score = -1;
+    if (kn === k) score = 0;
+    else if (Math.min(k.length, kn.length) >= 4 && (kn.startsWith(k) || k.startsWith(kn))) score = 1;
+    else if (afstand(k, kn) <= (Math.max(k.length, kn.length) >= 8 ? 2 : 1)) score = 2;
+    if (score >= 0) treffers.push([score, n]);
+  }
+  return treffers.sort((a, b) => a[0] - b[0] || natuurlijk(a[1], b[1])).slice(0, 4).map(t => t[1]);
 }
 function formulierFout(f) {
   if (!f || !staat.soort) return '';
@@ -907,6 +1049,7 @@ const formulierSleutel = f => JSON.stringify([staat.soort, klein(f.klant.naam), 
 function ontbreekt(f) {
   const lijst = [];
   if (!f.klant.naam) lijst.push('de opdrachtgever');
+  else if (!klantBevestigd(f)) lijst.push('het vinkje bij de nieuwe opdrachtgever');
   if (staat.soort === 'portefeuille' && !f.portefeuille.naam) lijst.push('de naam van de portefeuille');
   if (!f.nummers.nummers.length || f.nummers.hint) lijst.push(staat.soort === 'portefeuille' ? 'de dossiernummers' : 'het dossiernummer');
   return lijst;
@@ -1018,7 +1161,7 @@ async function vernieuwNu() {
   staat.plan = plan;
   staat.totaal = plan ? telPlan(plan) : null;
   tekenVeldMeldingen();
-  tekenVerkenner();
+  tekenControle();
   tekenMeldingen();
   tekenActie();
   zoeklijsten.forEach(z => z.ververs());
@@ -1039,7 +1182,7 @@ function tekenStappen() {
   document.querySelectorAll('#segWijze button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wijze === staat.wijze)));
   const klaar = {
     stapSoort: !!staat.soort,
-    stapKlant: !!staat.soort && !!f.klant.naam && !f.klant.fout,
+    stapKlant: !!staat.soort && !!f.klant.naam && !f.klant.fout && klantBevestigd(f),
     stapPortefeuille: isPf && !!f.portefeuille.naam && !f.portefeuille.fout,
     stapNummers: !!staat.soort && n.nummers.length > 0 && !n.fout && !n.hint,
   };
@@ -1055,92 +1198,130 @@ function tekenStappen() {
 function pasToegangToe() {
   const uit = staat.bezig, wacht = !staat.soort;
   document.querySelectorAll('.keuze').forEach(b => { b.disabled = uit; });
-  for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal', 'padWerkmap', 'padSjabloon']) $(id).disabled = uit || (wacht && !id.startsWith('pad'));
+  for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal', 'vinkNieuweKlant']) $(id).disabled = uit || wacht;
+  for (const id of ['padWerkmap', 'padSjabloon']) $(id).disabled = uit;
   document.querySelectorAll('#segWijze button').forEach(b => { b.disabled = uit || wacht; });
   for (const id of ['stapKlant', 'stapPortefeuille', 'stapNummers']) $(id).classList.toggle('wacht', wacht);
-  document.querySelectorAll('#kaartSchijf button').forEach(b => { b.disabled = uit; });
-  $('vkVervers').disabled = uit || !staat.werkmap?.verbonden;
+  document.querySelectorAll('#dlgSchijf .koppeling button, #verbindBalk button, .lijkt-op button').forEach(b => { b.disabled = uit; });
+  $('knopVervers').disabled = uit || !staat.werkmap?.verbonden;
 }
 
+/* ---------- Schijf: knop rechtsboven, balk boven het formulier en het instellingenvenster ---------- */
 function tekenSchijf() {
-  // Alles verbonden en in orde? Dan alleen één smalle regel tonen.
-  const wm = staat.werkmap, sj = staat.sjabloon;
-  const inOrde = KAN_SCHRIJVEN && !!wm?.verbonden && !!sj?.verbonden && !wm.fout && !sj.fout && !!sj.object && !!sj.portefeuille && !!sj.dossier;
-  const kort = inOrde && !staat.schijfOpen;
-  $('schijfKort').hidden = !kort;
-  $('schijfVol').hidden = kort;
-  $('knopSchijfDicht').hidden = !inOrde;
-  if (inOrde) {
-    $('kortWerkmap').textContent = werkmapWeergave(true);
-    $('kortWerkmap').title = werkmapWeergave(true);
-    $('kortSjabloon').textContent = `${meervoud(wm.klanten.length, 'opdrachtgever', 'opdrachtgevers')} · sjabloon: ${sj.naam}`;
-  }
-  // Eén knop om opnieuw te verbinden (Chrome vraagt na een herstart soms opnieuw toestemming)
-  const opnieuw = KAN_SCHRIJVEN ? ['werkmap', 'sjabloon'].filter(w => staat[w]?.handle && !staat[w].verbonden) : [];
-  $('verbindBalk').hidden = !opnieuw.length;
-  $('verbindTekst').textContent = opnieuw.length === 2
-    ? 'De browser vraagt opnieuw toestemming voor beide mappen. Klik op Verbinden en kies twee keer Toestaan.'
-    : `De browser vraagt opnieuw toestemming voor de ${opnieuw[0] === 'werkmap' ? 'werkmap' : 'sjabloonmap'}. Klik op Verbinden en kies Toestaan.`;
+  const wm = staat.werkmap;
+  const afwijking = padWaarschuwing('werkmap');
+  // knop rechtsboven
+  const knop = $('verbinding');
+  knop.classList.toggle('aan', !!wm?.verbonden && !afwijking && !sjabloonProbleem());
+  knop.classList.toggle('half', !!wm?.handle && (!wm.verbonden || !!afwijking || !!sjabloonProbleem()));
+  $('verbindingTekst').textContent = !KAN_SCHRIJVEN ? 'Alleen voorbeeld' : !staat.hersteld ? 'Laden…' : wm?.verbonden ? werkmapWeergave(true) : wm?.handle ? 'Niet verbonden' : 'Niet gekoppeld';
+  knop.title = `${wm?.verbonden ? `Verbonden met ${werkmapWeergave(true)}. ` : ''}Instellingen`;
+  tekenVerbindBalk();
+  // instellingenvenster
   $('rijWerkmap').innerHTML = koppelingHtml('werkmap');
   $('rijSjabloon').innerHTML = koppelingHtml('sjabloon');
+  $('rijWerkmap').classList.toggle('goed', !!wm?.verbonden && !wm.fout && !afwijking);
+  $('rijSjabloon').classList.toggle('goed', !!staat.sjabloon?.verbonden && !sjabloonProbleem());
   for (const [wat, id] of [['werkmap', 'meldPadWerkmap'], ['sjabloon', 'meldPadSjabloon']]) {
     const w = padWaarschuwing(wat);
     $(id).textContent = w;
     $(id).classList.toggle('fout', !!w);
   }
-  const pil = $('verbinding');
-  pil.classList.toggle('aan', !!wm?.verbonden);
-  pil.classList.toggle('half', !!wm && !wm.verbonden);
-  pil.querySelector('span').textContent = !KAN_SCHRIJVEN ? 'Alleen voorbeeld' : wm?.verbonden ? `Verbonden met ${werkmapWeergave(false)}` : wm?.handle ? 'Niet verbonden' : 'Geen werkmap';
+  const klaarKnop = $('knopSchijfKlaar');
+  klaarKnop.textContent = wm?.verbonden ? 'Klaar' : 'Later';
+  klaarKnop.className = `knop ${wm?.verbonden && !afwijking && !sjabloonProbleem() ? 'knop-geel' : 'knop-wit'}`;
   pasToegangToe();
 }
-function koppelingHtml(wat) {
-  const s = staat[wat];
-  const titel = wat === 'werkmap' ? 'Werkmap' : 'Sjabloonmap';
-  const uitleg = wat === 'werkmap' ? 'De map met alle opdrachtgevers, bijvoorbeeld T:\\Taxaties.' : 'De map waarin “enkel object” en “portefeuille” staan.';
-  let naam, info, chip = '', knoppen = '';
+function tekenVerbindBalk() {
+  const balk = $('verbindBalk'), wm = staat.werkmap;
+  let soort = 'info', icoon = ICOON.info, tekst = '', knoppen = '';
   if (!KAN_SCHRIJVEN) {
-    naam = 'Niet beschikbaar';
+    soort = 'fout'; icoon = ICOON.fout;
+    tekst = 'Deze browser kan zelf geen mappen maken. Open deze pagina in <b>Edge</b> of <b>Chrome</b>. Lukt dat niet, gebruik dan het PowerShell-script (onder de knop bij Controle).';
+  } else if (!staat.hersteld) {
+    tekst = '';
+  } else if (!wm?.handle) {
+    tekst = `De app is nog niet gekoppeld aan de schijf (<span class="pad">${esc(basisPad('werkmap'))}</span>). Dat hoeft maar één keer.`;
+    knoppen = '<button type="button" class="knop knop-geel" data-instellingen>Schijf koppelen</button>';
+  } else if (moetVerbinden()) {
+    tekst = `Klik op <b>Verbinden</b> om verder te werken met <span class="pad">${esc(werkmapWeergave(true))}</span>. De browser vraagt dan om toestemming: kies <b>Toestaan</b>. Krijg je de keuze om het <b>bij elk bezoek</b> toe te staan? Kies die, dan hoeft dit voortaan niet meer.`;
+    knoppen = '<button type="button" class="knop knop-geel" data-verbind>Verbinden</button>';
+  } else if (wm.fout) {
+    soort = 'fout'; icoon = ICOON.fout;
+    tekst = `Werkmap: ${esc(wm.fout)}`;
+    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
+  } else if (padWaarschuwing('werkmap')) {
+    soort = 'let'; icoon = ICOON.let;
+    tekst = `${esc(padWaarschuwing('werkmap'))} Kies de juiste map in Instellingen.`;
+    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
+  } else if (sjabloonProbleem()) {
+    soort = 'let'; icoon = ICOON.let;
+    tekst = `${esc(sjabloonProbleem())} Zonder sjabloon kunnen er geen mappen worden gemaakt.`;
+    knoppen = '<button type="button" class="knop knop-wit" data-instellingen>Instellingen</button>';
+  }
+  balk.hidden = !tekst;
+  balk.className = `verbind-balk ${soort}`;
+  balk.innerHTML = tekst ? `${icoon}<span class="verbind-tekst">${tekst}</span>${knoppen}` : '';
+}
+function koppelingHtml(wat) {
+  const s = staat[wat], pad = basisPad(wat);
+  const titel = wat === 'werkmap' ? 'Werkmap' : 'Sjabloonmap';
+  let chip = '', info = '', knoppen = '';
+  const kiesKnop = (label, stijl) => `<button type="button" class="knop ${stijl} knop-s" data-kies="${wat}">${label}</button>`;
+  const stappen = esc(pad).split('\\').filter(Boolean).map(d => `<b>${d}</b>`).join(' › ');
+  if (!KAN_SCHRIJVEN) {
     info = 'Deze browser kan geen mappen openen. Gebruik Edge of Chrome.';
+  } else if (wat === 'sjabloon' && !s?.handle && !staat.werkmap?.verbonden) {
+    chip = '<span class="chip c-grijs">Wacht op werkmap</span>';
+    info = 'Staat de sjabloonmap in de werkmap? Dan vindt de app hem vanzelf.';
   } else if (!s?.handle) {
-    naam = 'Nog niet gekozen';
-    info = esc(uitleg);
-    knoppen = `<button type="button" class="knop knop-navy knop-s" data-kies="${wat}">Kies map…</button>`;
+    chip = `<span class="chip ${wat === 'werkmap' ? 'c-let' : 'c-rood'}">${wat === 'werkmap' ? 'Nog niet gekozen' : 'Niet gevonden'}</span>`;
+    info = wat === 'werkmap'
+      ? `Klik op <b>Map kiezen…</b>, ga naar ${stappen || 'de map met alle opdrachtgevers'} en klik op <b>Map selecteren</b>.`
+      : `Niet gevonden in de werkmap. Klik op <b>Map kiezen…</b>, ga naar ${stappen || 'de map met “enkel object” en “portefeuille”'} en klik op <b>Map selecteren</b>.`;
+    knoppen = kiesKnop('Map kiezen…', 'knop-navy');
   } else if (!s.verbonden) {
-    naam = s.naam;
-    info = 'Wacht op toestemming van de browser.';
     chip = '<span class="chip c-let">Niet verbonden</span>';
-    knoppen = `<button type="button" class="knop knop-tekst knop-s" data-kies="${wat}">Andere map…</button>`;
+    info = `Gekozen: <b>${esc(s.naam)}</b>. De browser wacht op toestemming.`;
+    knoppen = '<button type="button" class="knop knop-geel knop-s" data-verbind>Verbinden</button>' + kiesKnop('Andere map…', 'knop-tekst');
   } else {
-    naam = s.naam;
     chip = '<span class="chip c-goed">Verbonden</span>';
-    knoppen = `<button type="button" class="knop knop-wit knop-s" data-kies="${wat}">Wijzig…</button>`;
-    if (wat === 'werkmap') info = `${meervoud(s.klanten.length, 'opdrachtgever', 'opdrachtgevers')} gevonden.`;
+    knoppen = kiesKnop('Andere map…', 'knop-wit');
+    if (wat === 'werkmap') info = `Gekozen map: <b>${esc(s.naam)}</b> · ${meervoud(klantNamen().length, 'opdrachtgever', 'opdrachtgevers')} gevonden.`;
     else {
       const delen = [];
       delen.push(s.object ? `<b title="${esc(telBoom(s.object))}">${esc(s.namen.object)}</b>` : '<span class="fouttekst">“enkel object” ontbreekt</span>');
       delen.push(s.portefeuille ? `<b title="${esc(telBoom(s.portefeuille))}">${esc(s.namen.portefeuille)}</b>${s.dossier ? ` (met <b title="${esc(telBoom(s.dossier))}">${esc(s.namen.dossier)}</b>)` : ' <span class="fouttekst">(zonder “Dossiernummer”)</span>'}` : '<span class="fouttekst">“portefeuille” ontbreekt</span>');
-      info = `Gevonden: ${delen.join(' · ')}`;
+      info = `${s.bron === 'werkmap' ? 'Gevonden in de werkmap' : `Gekozen map: <b>${esc(s.naam)}</b>`} · ${delen.join(' · ')}`;
     }
   }
+  const afwijking = padWaarschuwing(wat);
   if (s?.fout) info = `<span class="fouttekst">${esc(s.fout)}</span>`;
-  const dis = staat.bezig ? ' disabled' : '';
+  else if (afwijking && s?.verbonden) info += `<br><span class="fouttekst">${esc(afwijking)}</span>`;
   return `<span class="koppeling-icoon">${wat === 'werkmap' ? ICOON.schijf : ICOON.sjabloon}</span>
-    <div class="koppeling-tekst"><span class="kop">${titel} ${chip}</span><b title="${esc(naam)}">${esc(naam)}</b><span class="zacht">${info}</span></div>
-    <div class="koppeling-knoppen">${knoppen.replace(/<button /g, `<button${dis} `)}</div>`;
+    <div class="koppeling-tekst"><span class="kop">${titel} ${chip}</span><span class="koppeling-pad">${esc(pad || '(geen pad ingesteld)')}</span><span class="zacht">${info}</span></div>
+    <div class="koppeling-knoppen">${knoppen}</div>`;
+}
+function openInstellingen(welkom) {
+  $('schijfWelkom').hidden = !welkom;
+  $('dlgSchijfTitel').textContent = welkom ? 'Eerst de schijf koppelen' : 'Instellingen';
+  $('paden').open = false;
+  zetPadVelden();
+  tekenSchijf();
+  $('knopPsInst').disabled = !staat.compleet || !!formulierFout(staat.formulier);
+  if (!$('dlgSchijf').open) $('dlgSchijf').showModal();
 }
 
 const STATUS = {
   nieuw: ['c-geel', 'Nieuw'],
   bestaat: ['c-grijs', 'Bestaat al'],
   invullen: ['c-let', 'Nog invullen'],
-  gepland: ['c-teal', 'Gepland'],
+  gepland: ['c-teal', 'Niet gecontroleerd'],
   conflict: ['c-rood', 'Naam bezet'],
   geblokkeerd: ['c-rood', 'Kan niet'],
   onbekend: ['c-grijs', 'Onbekend'],
 };
-const statusChip = k => { const [kl, t] = STATUS[k.status] || STATUS.onbekend; return `<span class="chip ${kl}">${t}</span>`; };
-const statusKlasse = k => `is-${k.status || 'onbekend'}`;
+const statusChip = (k, teksten = {}) => { const [kl, t] = STATUS[k.status] || STATUS.onbekend; return `<span class="chip ${kl}">${esc(teksten[k.status] || t)}</span>`; };
 
 function zetMelding(id, html, fout) { const el = $(id); el.innerHTML = html; el.classList.toggle('fout', !!fout); }
 function statusRegel(knoop, wat) {
@@ -1151,10 +1332,13 @@ function statusRegel(knoop, wat) {
       return `<span class="chip c-goed">Bestaande map</span><span>${n ? `Er ${n === 1 ? 'staat' : 'staan'} al ${meervoud(n, 'map', 'mappen')} in.` : 'De map is nog leeg.'}</span>`;
     }
     case 'nieuw': return '<span class="chip c-geel">Nieuwe map</span><span>Wordt aangemaakt.</span>';
-    case 'gepland': return '<span class="chip c-teal">Niet gecontroleerd</span><span>Verbind de werkmap om te zien of deze map al bestaat.</span>';
+    case 'gepland': return '<span class="chip c-teal">Niet gecontroleerd</span><span>Nog niet verbonden met de schijf.</span>';
     case 'conflict': return '<span class="chip c-rood">Naam bezet</span><span>Er staat al een bestand met deze naam.</span>';
     default: return '';
   }
+}
+function lijktOpHtml(namen, wat) {
+  return `${ICOON.let}<div><b>Lijkt op ${namen.length === 1 ? `een bestaande ${wat}` : `bestaande ${wat}s`}. Bedoel je misschien:</b><div class="lijkt-knoppen">${namen.map(n => `<button type="button" class="knop knop-wit knop-s" data-neem="${esc(n)}">${icoonMap(16)}<span>${esc(n)}</span></button>`).join('')}</div></div>`;
 }
 function tekenVeldMeldingen() {
   const f = staat.formulier, plan = staat.plan;
@@ -1162,15 +1346,27 @@ function tekenVeldMeldingen() {
   const klant = plan?.kinderen[0];
   const pf = klant?.kinderen.find(k => k.rol === 'portefeuille');
   // opdrachtgever
+  const nieuweKlant = moetKlantBevestigen(f);
   if (f.klant.fout) zetMelding('meldKlant', esc(f.klant.fout), true);
-  else if (!f.klant.naam) zetMelding('meldKlant', !staat.soort ? '' : wm ? `Kies uit ${meervoud(staat.werkmap.klanten.length, 'bestaande opdrachtgever', 'bestaande opdrachtgevers')} of typ een nieuwe naam.` : 'Typ de naam van de opdrachtgever.');
+  else if (!f.klant.naam) zetMelding('meldKlant', !staat.soort ? '' : wm ? `Kies uit ${meervoud(klantNamen().length, 'bestaande opdrachtgever', 'bestaande opdrachtgevers')} of typ een nieuwe naam.` : 'Typ de naam van de opdrachtgever.');
+  else if (nieuweKlant) zetMelding('meldKlant', '<span class="chip c-let">Nieuwe opdrachtgever</span><span>Deze naam staat nog niet op de schijf.</span>');
   else zetMelding('meldKlant', klant ? statusRegel(klant, 'opdrachtgever') : '');
   $('invKlant').classList.toggle('fout', !!f.klant.fout);
+  const lijktKlant = nieuweKlant ? lijktOp(f.klant.naam, klantNamen()) : [];
+  $('lijktOpKlant').hidden = !lijktKlant.length;
+  $('lijktOpKlant').innerHTML = lijktKlant.length ? lijktOpHtml(lijktKlant, 'opdrachtgever') : '';
+  $('bevestigKlant').hidden = !nieuweKlant;
+  $('bevestigNaam').textContent = `“${f.klant.naam}”`;
+  $('vinkNieuweKlant').checked = nieuweKlant && staat.bevestigdeKlant === klein(f.klant.naam);
+  $('bevestigKlant').classList.toggle('aan', $('vinkNieuweKlant').checked);
   // portefeuille
   if (f.portefeuille.fout) zetMelding('meldPortefeuille', esc(f.portefeuille.fout), true);
   else if (!f.portefeuille.naam) zetMelding('meldPortefeuille', klant?.status === 'bestaat' && portefeuilleNamen().length ? `Kies een bestaande portefeuille van ${esc(klant.naam)} of typ een nieuwe naam.` : 'Typ de naam van de portefeuille.');
   else zetMelding('meldPortefeuille', pf ? statusRegel(pf, 'portefeuille') : '');
   $('invPortefeuille').classList.toggle('fout', !!f.portefeuille.fout);
+  const lijktPf = pf?.status === 'nieuw' ? lijktOp(f.portefeuille.naam, portefeuilleNamen()) : [];
+  $('lijktOpPortefeuille').hidden = !lijktPf.length;
+  $('lijktOpPortefeuille').innerHTML = lijktPf.length ? lijktOpHtml(lijktPf, 'portefeuille') : '';
   // dossiernummer(s)
   const n = f.nummers;
   if (staat.soort === 'object') {
@@ -1217,17 +1413,7 @@ function tekenVeldMeldingen() {
 
 function tekenMeldingen() {
   const m = [];
-  if (!KAN_SCHRIJVEN) m.push(['fout', 'Deze browser kan zelf geen mappen maken. Open de pagina in <b>Edge</b> of <b>Chrome</b>, of gebruik het PowerShell-script.']);
   if (staat.soort) {
-    const sj = staat.sjabloon;
-    if (KAN_SCHRIJVEN && !sj?.handle) m.push(['info', 'Er is nog geen sjabloonmap gekozen. Zonder sjabloon worden alleen de hoofdmappen gemaakt, zonder de standaard submappen.']);
-    else if (KAN_SCHRIJVEN && !sj.verbonden) m.push(['info', 'De sjabloonmap is nog niet verbonden. Klik bij Schijf op <b>Verbinden</b> om de standaard submappen mee te nemen.']);
-    else if (sj?.verbonden) {
-      if (sj.fout) m.push(['let', esc(sj.fout)]);
-      else if (staat.soort === 'object' && !sj.object) m.push(['let', 'In de sjabloonmap ontbreekt de map <b>enkel object</b>. Het dossier wordt zonder submappen gemaakt.']);
-      else if (staat.soort === 'portefeuille' && !sj.portefeuille) m.push(['let', 'In de sjabloonmap ontbreekt de map <b>portefeuille</b>. De portefeuille wordt zonder submappen gemaakt.']);
-      else if (staat.soort === 'portefeuille' && !sj.dossier) m.push(['let', 'In de map <b>portefeuille</b> van het sjabloon ontbreekt de map <b>Dossiernummer</b>. De dossiermappen worden zonder submappen gemaakt.']);
-    }
     const t = staat.totaal;
     if (staat.controleFout) m.push(['fout', `De werkmap kon niet worden gelezen: ${esc(staat.controleFout)}.`]);
     if (t?.dossiersAanvullen.length) {
@@ -1245,15 +1431,18 @@ function tekenMeldingen() {
 
 function tekenActie() {
   const f = staat.formulier, t = staat.totaal, wm = staat.werkmap;
-  let titel, sub, kan = false;
+  let titel, sub, kan = false, knopTekst = 'Mappen aanmaken';
   const fout = formulierFout(f);
   if (!staat.soort) { titel = 'Nog niets om te maken'; sub = 'Begin bij stap 1: kies de soort opdracht.'; }
   else if (fout) { titel = 'Controleer je invoer'; sub = fout; }
+  else if (!KAN_SCHRIJVEN) { titel = staat.compleet ? 'Gebruik het PowerShell-script' : 'Nog niet compleet'; sub = staat.compleet ? 'Deze browser maakt zelf geen mappen. Open de pagina in Edge of Chrome, of gebruik het script.' : `Vul nog in: ${ontbreekt(f).join(', ')}.`; }
+  else if (!wm?.handle) { titel = 'Nog niet gekoppeld'; sub = 'Koppel eerst de schijf: klik rechtsboven op Instellingen.'; }
+  else if (!wm.verbonden) { titel = 'Nog niet verbonden'; sub = 'Klik bovenaan op Verbinden.'; }
+  else if (wm.fout) { titel = 'Werkmap niet in orde'; sub = wm.fout; }
+  else if (padWaarschuwing('werkmap')) { titel = 'Verkeerde werkmap?'; sub = `${padWaarschuwing('werkmap')} Kies de juiste map in Instellingen.`; }
+  else if (sjabloonProbleem()) { titel = 'Sjabloon niet in orde'; sub = `${sjabloonProbleem()} Kijk bij Instellingen.`; }
   else if (!staat.compleet) { titel = 'Nog niet compleet'; sub = `Vul nog in: ${ontbreekt(f).join(', ')}.`; }
-  else if (!KAN_SCHRIJVEN) { titel = 'Klaar om te maken'; sub = 'Deze browser maakt zelf geen mappen. Gebruik het PowerShell-script.'; }
-  else if (!wm?.handle) { titel = 'Klaar om te maken'; sub = 'Kies eerst de werkmap, bij Schijf.'; }
-  else if (!wm.verbonden) { titel = 'Klaar om te maken'; sub = 'Verbind eerst de werkmap, bij Schijf.'; }
-  else if (staat.controleFout) { titel = 'Werkmap niet bereikbaar'; sub = 'Controleer de verbinding met de schijf en klik op Vernieuwen.'; }
+  else if (staat.controleFout) { titel = 'Werkmap niet bereikbaar'; sub = 'Controleer de verbinding met de schijf en klik op Opnieuw controleren (↻).'; }
   else if (!(t.mappen + t.bestanden) && staat.klaarVoor === formulierSleutel(f)) {
     // net gemaakt: niet "kan niet" of "bestaat al" tonen, maar gewoon dat het klaar is
     titel = 'Klaar';
@@ -1262,10 +1451,11 @@ function tekenActie() {
   else if (!(t.mappen + t.bestanden) && t.conflict) { titel = 'Kan niet worden gemaakt'; sub = 'Er staat al een bestand met dezelfde naam als een map die je wilt maken. Kies een andere naam of haal dat bestand eerst weg.'; }
   else if (!(t.mappen + t.bestanden)) { titel = 'Alles bestaat al'; sub = 'Er hoeft niets te worden gemaakt.'; }
   else {
-    titel = `${meervoud(t.mappen, 'map', 'mappen')}${t.bestanden ? ` en ${meervoud(t.bestanden, 'bestand', 'bestanden')}` : ''} aanmaken`;
+    titel = 'Klaar om aan te maken';
+    knopTekst = `${meervoud(t.mappen, 'map', 'mappen')}${t.bestanden ? ` en ${meervoud(t.bestanden, 'bestand', 'bestanden')}` : ''} aanmaken`;
     const klant = staat.plan.kinderen[0];
     const delen = [];
-    if (klant.status === 'bestaat') delen.push(`In de bestaande map ${klant.naam}.`);
+    delen.push(klant.status === 'bestaat' ? `In de bestaande map ${klant.naam}.` : `Met een nieuwe map voor opdrachtgever ${klant.naam}.`);
     if (t.bestaat) delen.push(`${meervoud(t.bestaat, 'onderdeel bestaat', 'onderdelen bestaan')} al en ${t.bestaat === 1 ? 'blijft' : 'blijven'} zoals ${t.bestaat === 1 ? 'het is' : 'ze zijn'}.`);
     delen.push('Er wordt niets overschreven.');
     sub = delen.join(' ');
@@ -1274,103 +1464,80 @@ function tekenActie() {
   if (staat.bezig) return;
   $('actieTitel').textContent = titel;
   $('actieSub').textContent = sub;
+  $('knopStart').textContent = knopTekst;
   $('knopStart').disabled = !kan;
+  $('knopStart').hidden = !KAN_SCHRIJVEN;
+  $('knopPs').hidden = KAN_SCHRIJVEN;
   $('knopPs').disabled = !staat.compleet || !!fout;
+  $('knopPsInst').disabled = !staat.compleet || !!fout;
 }
 
-/* ---------- Verkenner ---------- */
-function knoopOp(pad) {
-  let k = staat.plan;
-  for (const naam of pad) {
-    if (!k) return null;
-    k = k.kinderen.find(c => c.soort === 'map' && klein(c.naam) === klein(naam));
-  }
-  return k || null;
+/* ---------- Controle: waar komen de mappen ---------- */
+// Aantal submappen (en bestanden) direct in een map uit het sjabloon, zonder de dossiermappen zelf
+function submapTekst(knoop) {
+  const inhoud = knoop.kinderen.filter(k => k.rol !== 'dossier');
+  const mappen = inhoud.filter(k => k.soort === 'map').length, bestanden = inhoud.length - mappen;
+  if (!inhoud.length) return staat.sjabloon?.verbonden ? '' : 'Submappen volgen uit het sjabloon.';
+  return `Met ${meervoud(mappen, 'standaard submap', 'standaard submappen')}${bestanden ? ` en ${meervoud(bestanden, 'bestand', 'bestanden')}` : ''}.`;
 }
-function focusPad() {
-  const pad = hoofdPad(staat.plan);
-  return pad;
+function dossierTekst(d) {
+  if (d.status === 'bestaat') { const mist = telNieuw(d); return mist ? `${meervoud(mist, 'onderdeel', 'onderdelen')} uit het sjabloon ${mist === 1 ? 'wordt' : 'worden'} aangevuld.` : 'Alles uit het sjabloon staat er al in.'; }
+  return submapTekst(d);
 }
-function openPad(pad) { for (let i = 0; i <= pad.length; i++) vk.open.add(padSleutel(pad.slice(0, i))); }
-function gaNaar(pad, metGeschiedenis = true) {
-  if (!knoopOp(pad)) return;
-  if (metGeschiedenis && padSleutel(pad) !== padSleutel(vk.pad)) vk.terug.push(vk.pad);
-  vk.pad = pad;
-  vk.volg = false;
-  openPad(pad);
-  tekenVerkenner();
+function nummerReeksTekst(nummers) {
+  if (!nummers.length) return '';
+  const opeenvolgend = nummers.every((n, i) => !i || Number(n) === Number(nummers[i - 1]) + 1);
+  if (opeenvolgend && nummers.length > 2) return `${nummers[0]} t/m ${nummers[nummers.length - 1]}`;
+  return nummers.slice(0, 8).join(', ') + (nummers.length > 8 ? ` … (+${getal(nummers.length - 8)})` : '');
 }
-function tekenVerkenner() {
-  const plan = staat.plan;
-  $('vkLeeg').hidden = !!plan;
-  $('vkLijf').hidden = !plan;
+function tekenControle() {
+  const plan = staat.plan, el = $('ctlInhoud');
   if (!plan) {
-    $('vkAdres').innerHTML = '';
-    $('vkStatus').textContent = '';
-    $('vkSamenvatting').innerHTML = '';
-    $('vkTerug').disabled = $('vkOmhoog').disabled = true;
+    el.innerHTML = `<div class="ctl-leeg">${ICOON.mapGroot}<p>Kies links de soort opdracht.<br>Hier zie je dan precies waar de mappen komen.</p></div>`;
+    $('ctlSubmappen').hidden = true;
     return;
   }
-  if (vk.volg || !knoopOp(vk.pad)) { vk.pad = focusPad(); openPad(vk.pad); vk.volg = true; }
-  const huidig = knoopOp(vk.pad) || plan;
-  vk.paden = [];
-  const padId = pad => { vk.paden.push(pad); return vk.paden.length - 1; };
-  // adresbalk
-  const stukken = [[], ...vk.pad.map((_, i) => vk.pad.slice(0, i + 1))];
-  $('vkAdres').innerHTML = stukken.map((p, i) => {
-    const k = knoopOp(p), laatste = i === stukken.length - 1;
-    const label = i === 0 ? werkmapWeergave(true) : k.naam;
-    return `${i ? '<span class="kruimel-sep" aria-hidden="true">›</span>' : ''}<button type="button" class="kruimel${k.invullen ? ' is-invullen' : ''}" data-ga="${padId(p)}" title="${esc(label)}"${laatste ? ' aria-current="location"' : ''}>${i === 0 ? icoonMap(16) : ''}<span>${esc(label)}</span></button>`;
-  }).join('');
-  $('vkAdres').scrollLeft = $('vkAdres').scrollWidth;
-  // mappenboom
-  $('vkBoom').innerHTML = boomHtml(plan, [], 0, padId);
-  // inhoud van de huidige map
-  const a = huidig.anders;
-  let rijen = huidig.kinderen.map(k => {
-    const naamHtml = `<span class="vk-naam">${k.soort === 'map' ? icoonMap() : icoonBestand(extensie(k.naam))}<span class="vk-naam-tekst">${esc(k.naam)}</span></span><span class="vk-st">${statusChip(k)}</span><span class="vk-type">${esc(typeNaam(k))}</span>`;
-    if (k.soort === 'map') {
-      const titel = `${k.naam} · ${meervoud(k.kinderen.length, 'item', 'items')}`;
-      return `<button type="button" class="vk-rij ${statusKlasse(k)}" data-ga="${padId([...vk.pad, k.naam])}" title="${esc(titel)}">${naamHtml}</button>`;
-    }
-    return `<div class="vk-rij is-bestand ${statusKlasse(k)}" title="${esc(`${k.naam} · ${grootteTekst(k.grootte)}`)}">${naamHtml}</div>`;
-  }).join('');
-  if (a && (a.mappen || a.bestanden)) {
-    const delen = [];
-    if (a.mappen) delen.push(meervoud(a.mappen, 'andere map', 'andere mappen'));
-    if (a.bestanden) delen.push(meervoud(a.bestanden, a.mappen ? 'bestand' : 'ander bestand', a.mappen ? 'bestanden' : 'andere bestanden'));
-    rijen += `<div class="vk-anders">+ ${delen.join(' en ')} die hier al ${a.mappen + a.bestanden === 1 ? 'staat' : 'staan'} (niet getoond)</div>`;
+  const klant = plan.kinderen[0];
+  const pf = klant.kinderen.find(k => k.rol === 'portefeuille');
+  const dossiers = (pf || klant).kinderen.filter(k => k.rol === 'dossier');
+  const regel = (diepte, icoon, naamHtml, chip, sub, subKlasse = '') =>
+    `<div class="ctl-regel" style="--diepte:${diepte}"><span class="ctl-icoon">${icoon}</span><div class="ctl-tekst"><div class="ctl-naam">${naamHtml}${chip}</div>${sub ? `<div class="ctl-sub ${subKlasse}">${sub}</div>` : ''}</div></div>`;
+  const naam = k => `<span class="${k.invullen ? 'is-invullen' : ''}">${k.status === 'nieuw' ? `<b>${esc(k.naam)}</b>` : esc(k.naam)}</span>`;
+  const regels = [regel(0, ICOON.schijf, `<span class="werkmap">${esc(werkmapWeergave(true))}</span>`, '', '')];
+  regels.push(regel(1, icoonMap(18), naam(klant), statusChip(klant, { nieuw: 'Nieuwe opdrachtgever', bestaat: 'Bestaande opdrachtgever' }), ''));
+  if (pf) regels.push(regel(2, icoonMap(18), naam(pf), statusChip(pf, { nieuw: 'Nieuwe portefeuille', bestaat: 'Bestaat al' }), pf.invullen ? '' : submapTekst(pf)));
+  const d = pf ? 3 : 2;
+  const echteDossiers = dossiers.filter(k => !k.invullen);
+  if (dossiers.length === 1) {
+    const k = dossiers[0];
+    regels.push(regel(d, icoonMap(18), naam(k), statusChip(k, { nieuw: 'Nieuw dossier' }), k.invullen ? '' : dossierTekst(k)));
+  } else if (dossiers.length > 1) {
+    const tel = s => echteDossiers.filter(k => k.status === s).length;
+    const chips = [];
+    if (tel('nieuw')) chips.push(`<span class="chip c-geel">${getal(tel('nieuw'))} nieuw</span>`);
+    if (tel('bestaat')) chips.push(`<span class="chip c-grijs">${getal(tel('bestaat'))} bestaan al</span>`);
+    if (tel('conflict')) chips.push(`<span class="chip c-rood">${getal(tel('conflict'))} naam bezet</span>`);
+    if (tel('gepland')) chips.push(`<span class="chip c-teal">Niet gecontroleerd</span>`);
+    const sjabloonTekst = staat.sjabloon?.dossier ? `. Elk met ${meervoud(staat.sjabloon.dossier.filter(k => k.soort === 'map').length, 'standaard submap', 'standaard submappen')}.` : '';
+    regels.push(regel(d, icoonMap(18), `<span><b>${meervoud(echteDossiers.length, 'dossier', 'dossiers')}</b></span>`, chips.join(''),
+      `<span class="nummers-tekst">${esc(nummerReeksTekst(echteDossiers.map(k => k.naam).sort(natuurlijk)))}</span>${esc(sjabloonTekst)}`));
   }
-  if (!rijen) rijen = '<div class="vk-leegmap">Deze map blijft leeg.</div>';
-  $('vkRijen').innerHTML = rijen;
-  $('vkRijen').scrollTop = 0;
-  // statusbalk en samenvatting
-  const nieuw = huidig.kinderen.filter(k => k.status === 'nieuw').length;
-  const st = [meervoud(huidig.kinderen.length, 'item', 'items')];
-  if (nieuw) st.push(`${getal(nieuw)} nieuw`);
-  const bestaat = huidig.kinderen.filter(k => k.status === 'bestaat').length;
-  if (bestaat) st.push(`${getal(bestaat)} bestaat al`);
-  $('vkStatus').innerHTML = st.map(esc).map(s => `<span>${s}</span>`).join('');
-  const t = staat.totaal;
-  const sam = [];
-  if (t.mappen) sam.push(`<span class="chip c-geel">${meervoud(t.mappen, 'nieuwe map', 'nieuwe mappen')}</span>`);
-  if (t.bestanden) sam.push(`<span class="chip c-geel">${meervoud(t.bestanden, 'bestand', 'bestanden')}</span>`);
-  if (t.gepland) sam.push(`<span class="chip c-teal">${meervoud(t.gepland, 'onderdeel', 'onderdelen')} gepland</span>`);
-  $('vkSamenvatting').innerHTML = sam.join('');
-  $('vkTerug').disabled = !vk.terug.length;
-  $('vkOmhoog').disabled = !vk.pad.length;
+  el.innerHTML = `<div class="ctl-boom">${regels.join('')}</div>`;
+  tekenSubmappen();
 }
-function boomHtml(knoop, pad, diepte, padId) {
-  const sleutel = padSleutel(pad);
-  const submappen = knoop.kinderen.filter(k => k.soort === 'map');
-  const open = submappen.length > 0 && vk.open.has(sleutel);
-  const huidig = sleutel === padSleutel(vk.pad);
-  const label = diepte === 0 ? werkmapWeergave(false) : knoop.naam;
-  let html = `<div class="boom-rij${huidig ? ' huidig' : ''}" role="treeitem" aria-level="${diepte + 1}" aria-selected="${huidig}"${submappen.length ? ` aria-expanded="${open}"` : ''} style="--diepte:${diepte}">`
-    + `<button type="button" class="boom-pijl" data-wissel="${padId(pad)}" tabindex="-1" aria-label="${open ? 'Inklappen' : 'Uitklappen'}"${submappen.length ? '' : ' disabled'}>${ICOON.pijl}</button>`
-    + `<button type="button" class="boom-naam ${statusKlasse(knoop)}" data-ga="${padId(pad)}" title="${esc(label)}">${icoonMap(16)}<span>${esc(label)}</span>${knoop.status === 'nieuw' && diepte ? '<i class="stip" title="Nieuw"></i>' : ''}</button></div>`;
-  if (open) html += `<div role="group">${submappen.map(k => boomHtml(k, [...pad, k.naam], diepte + 1, padId)).join('')}</div>`;
-  return html;
+function lijstHtml(kinderen) {
+  if (!kinderen?.length) return '<p class="hint">(leeg)</p>';
+  return `<ul class="ctl-lijst">${kinderen.map(k => `<li><span>${k.soort === 'map' ? icoonMap(16) : icoonBestand(extensie(k.naam))}${esc(k.naam)}</span>${k.soort === 'map' && k.kinderen.length ? lijstHtml(k.kinderen) : ''}</li>`).join('')}</ul>`;
+}
+function tekenSubmappen() {
+  const sj = staat.sjabloon?.verbonden ? staat.sjabloon : null;
+  const details = $('ctlSubmappen');
+  if (!sj || !staat.soort) { details.hidden = true; return; }
+  let html = '';
+  if (staat.soort === 'object') html = sj.object ? `<h3>In het dossier</h3>${lijstHtml(sj.object)}` : '';
+  else html = (sj.portefeuille ? `<h3>In de portefeuille</h3>${lijstHtml(sj.portefeuille)}` : '') + (sj.dossier ? `<h3>In elk dossier</h3>${lijstHtml(sj.dossier)}` : '');
+  details.hidden = !html;
+  $('ctlSubmappenInhoud').innerHTML = html;
 }
 
 /* ---------- Suggesties (bestaande mappen) ---------- */
@@ -1447,7 +1614,7 @@ async function bestaatAl(dir, naam) {
 }
 async function maakAan() {
   const wm = staat.werkmap;
-  if (staat.bezig || !wm?.verbonden) return;
+  if (staat.bezig || !wm?.verbonden || wm.fout || padWaarschuwing('werkmap') || sjabloonProbleem()) return;
   try {
     let toestemming = await wm.handle.queryPermission({ mode: 'readwrite' });
     if (toestemming !== 'granted') toestemming = await wm.handle.requestPermission({ mode: 'readwrite' });
@@ -1689,8 +1856,8 @@ function downloadPs() {
 /* ---------- Nieuwe opdracht ---------- */
 function nieuweOpdracht() {
   staat.soort = null;
+  staat.bevestigdeKlant = '';
   for (const id of ['invKlant', 'invPortefeuille', 'invNummer', 'invLijst', 'invStart', 'invAantal']) $(id).value = '';
-  vk.pad = []; vk.terug = []; vk.open = new Set(['']); vk.volg = true;
   $('resultaat').hidden = true;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   vernieuw(true);
@@ -1702,13 +1869,25 @@ function koppelGebeurtenissen() {
     if (staat.bezig) return;
     const nieuw = staat.soort !== b.dataset.soort;
     staat.soort = b.dataset.soort;
-    if (nieuw) { vk.pad = []; vk.terug = []; vk.volg = true; }
     vernieuwNu().then(() => { if (nieuw && !$('invKlant').value.trim()) $('invKlant').focus(); });
   }));
   const volgendeNaKlant = () => (staat.soort === 'portefeuille' ? $('invPortefeuille') : $('invNummer')).focus();
   const volgendeNaPortefeuille = () => (staat.wijze === 'reeks' ? $('invStart') : $('invLijst')).focus();
-  zoeklijsten.push(koppelSuggesties('invKlant', 'lijstKlant', () => staat.werkmap?.verbonden ? staat.werkmap.klanten : [], volgendeNaKlant));
+  zoeklijsten.push(koppelSuggesties('invKlant', 'lijstKlant', klantNamen, volgendeNaKlant));
   zoeklijsten.push(koppelSuggesties('invPortefeuille', 'lijstPortefeuille', portefeuilleNamen, volgendeNaPortefeuille));
+  // nieuwe opdrachtgever: vinkje, en "bedoel je misschien…"
+  $('vinkNieuweKlant').addEventListener('change', e => {
+    staat.bevestigdeKlant = e.target.checked ? klein(staat.formulier?.klant.naam || '') : '';
+    vernieuwNu();
+  });
+  for (const [blok, veld] of [['lijktOpKlant', 'invKlant'], ['lijktOpPortefeuille', 'invPortefeuille']]) {
+    $(blok).addEventListener('click', e => {
+      const b = e.target.closest('[data-neem]');
+      if (!b || staat.bezig) return;
+      $(veld).value = b.dataset.neem;
+      vernieuwNu();
+    });
+  }
   for (const id of ['invNummer', 'invStart']) $(id).addEventListener('input', e => {
     const el = e.target, schoon = el.value.replace(/\D/g, '').slice(0, 5);
     if (schoon !== el.value) el.value = schoon;
@@ -1740,48 +1919,50 @@ function koppelGebeurtenissen() {
     bewaarInstellingen();
     vernieuwNu();
   });
-  // schijf
-  $('kaartSchijf').addEventListener('click', e => {
-    const kies = e.target.closest('[data-kies]'), verbind = e.target.closest('[data-verbind]');
-    if (kies) kiesMap(kies.dataset.kies);
-    else if (verbind) verbindAlles();
-  });
-  $('knopSchijfOpen').addEventListener('click', () => { staat.schijfOpen = true; tekenSchijf(); });
-  $('knopSchijfDicht').addEventListener('click', () => { staat.schijfOpen = false; tekenSchijf(); });
   // Enter in het laatste veld: naar de knop Mappen aanmaken (nog een keer Enter = maken)
   const naarStart = () => vernieuwNu().then(() => { if (!$('knopStart').disabled) $('knopStart').focus(); });
   $('invNummer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); naarStart(); } });
   $('invStart').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('invAantal').focus(); } });
   $('invAantal').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); naarStart(); } });
   $('invLijst').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); naarStart(); } });
+  // schijf: knop rechtsboven, balk boven het formulier en het instellingenvenster
+  $('verbinding').addEventListener('click', () => openInstellingen(false));
+  $('verbindBalk').addEventListener('click', e => {
+    if (e.target.closest('[data-verbind]')) verbindAlles();
+    else if (e.target.closest('[data-instellingen]')) openInstellingen(!staat.werkmap?.handle);
+  });
+  $('dlgSchijf').addEventListener('click', e => {
+    if (e.target === $('dlgSchijf')) { $('dlgSchijf').close(); return; }
+    const kies = e.target.closest('[data-kies]'), verbind = e.target.closest('[data-verbind]');
+    if (kies) kiesMap(kies.dataset.kies);
+    else if (verbind) verbindAlles();
+  });
+  $('knopSchijfSluit').addEventListener('click', () => $('dlgSchijf').close());
+  $('knopSchijfKlaar').addEventListener('click', () => $('dlgSchijf').close());
+  $('knopPsInst').addEventListener('click', () => { $('dlgSchijf').close(); openPs(); });
   for (const [id, sleutel] of [['padWerkmap', 'padWerkmap'], ['padSjabloon', 'padSjabloon'], ['dlgPadWerkmap', 'padWerkmap'], ['dlgPadSjabloon', 'padSjabloon']]) {
     $(id).addEventListener('input', e => {
-      instellingen[sleutel] = e.target.value;
-      bewaarInstellingen();
-      if (id.startsWith('dlg')) { $(sleutel).value = e.target.value; tekenPs(); }
+      zetPad(sleutel, e.target.value);
+      if (id.startsWith('dlg')) tekenPs();
       tekenSchijf();
       vernieuw();
     });
+    // Pad klaar met typen: kijk of de sjabloonmap nu wel in de werkmap te vinden is
+    $(id).addEventListener('change', async () => {
+      if (staat.werkmap?.verbonden && staat.sjabloon?.bron !== 'eigen' && !staat.bezig) { await sjabloonUitWerkmap(); tekenSchijf(); vernieuw(true); }
+    });
   }
-  // verkenner
-  $('verkenner').addEventListener('click', e => {
-    const wissel = e.target.closest('[data-wissel]');
-    if (wissel) {
-      const sleutel = padSleutel(vk.paden[Number(wissel.dataset.wissel)]);
-      if (vk.open.has(sleutel)) vk.open.delete(sleutel); else vk.open.add(sleutel);
-      tekenVerkenner();
-      return;
-    }
-    const ga = e.target.closest('[data-ga]');
-    if (ga) gaNaar(vk.paden[Number(ga.dataset.ga)]);
-  });
-  $('vkTerug').addEventListener('click', () => {
-    while (vk.terug.length) { const p = vk.terug.pop(); if (knoopOp(p)) { gaNaar(p, false); return; } }
-    tekenVerkenner();
-  });
-  $('vkOmhoog').addEventListener('click', () => { if (vk.pad.length) gaNaar(vk.pad.slice(0, -1)); });
-  $('vkVervers').addEventListener('click', verversAlles);
-  // actie
+  // Chrome vraagt na een herstart soms opnieuw toestemming. Dat mag alleen na een klik:
+  // bij de eerste klik op de pagina vragen we het daarom meteen (één keer; daarna via de knop Verbinden).
+  let autoVerbonden = false;
+  document.addEventListener('click', e => {
+    if (autoVerbonden || !staat.hersteld || !moetVerbinden() || staat.bezig) return;
+    if (e.target.closest('dialog, [data-verbind], [data-kies], [data-instellingen], #verbinding')) return;
+    autoVerbonden = true;
+    verbindAlles();
+  }, true);
+  // controle en actie
+  $('knopVervers').addEventListener('click', verversAlles);
   $('knopStart').addEventListener('click', maakAan);
   $('knopPs').addEventListener('click', openPs);
   $('resultaat').addEventListener('click', async e => {
@@ -1816,8 +1997,7 @@ function start() {
   fav.href = 'data:image/svg+xml,' + encodeURIComponent(logoSvg());
   document.head.appendChild(fav);
   document.querySelectorAll('[data-icoon]').forEach(el => { el.insertAdjacentHTML('afterbegin', ICOON[el.dataset.icoon] || ''); });
-  $('padWerkmap').value = instellingen.padWerkmap;
-  $('padSjabloon').value = instellingen.padSjabloon;
+  zetPadVelden();
   koppelGebeurtenissen();
   tekenSchijf();
   vernieuwNu();
@@ -1826,7 +2006,7 @@ function start() {
 start();
 
 // Toegang voor automatische tests
-window.mappenstructuur = { staat, koppel, vernieuwNu, psTekst, leesNummers, instellingen, lijstCache };
+window.mappenstructuur = { staat, koppel, vernieuwNu, psTekst, leesNummers, instellingen, lijstCache, openInstellingen, verversAlles };
 </script>
 </body>
 </html>
